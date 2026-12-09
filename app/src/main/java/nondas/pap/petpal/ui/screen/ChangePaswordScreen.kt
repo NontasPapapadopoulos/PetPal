@@ -18,24 +18,68 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
+import nondas.pap.petpal.presentation.ChangePasswordState
+import nondas.pap.petpal.presentation.ChangePasswordViewmodel
 import nondas.pap.petpal.ui.composable.BackButton
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
+import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
 
 @Composable
-fun ChangePasswordScreen() {
+fun ChangePasswordScreen(
+    navigateBack: () -> Unit,
+    viewModel: ChangePasswordViewmodel = hiltViewModel()
+) {
+
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val snackBarHostState = remember { SnackbarHostState() }
+
+
+    LaunchedEffect(Unit) {
+        viewModel.messageFlow.collect { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.navigationFlow.collectLatest {
+            navigateBack()
+        }
+    }
+
+
+    ChangePasswordScreenContent(
+        content = state,
+        navigateBack = navigateBack,
+        onUpdatePasswordClicked = { currentPassword, newPassword, confirmPassword ->
+            viewModel.onPasswordChanged(currentPassword, newPassword, confirmPassword )
+        },
+        snackBarHost = { SnackbarHost(snackBarHostState) }
+    )
 
 
 }
@@ -43,9 +87,23 @@ fun ChangePasswordScreen() {
 
 
 @Composable
-private fun ChangePasswordScreenContent() {
+private fun ChangePasswordScreenContent(
+    content: ChangePasswordState,
+    navigateBack: () -> Unit,
+    onUpdatePasswordClicked: (String, String, String) -> Unit,
+    snackBarHost: @Composable () -> Unit
 
-    Scaffold {
+) {
+
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
+    Scaffold(
+        snackbarHost = {
+            snackBarHost()
+        }
+    ) {
         Column(
             modifier = Modifier
                 .padding(it)
@@ -57,7 +115,7 @@ private fun ChangePasswordScreenContent() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                BackButton(onClick = {})
+                BackButton(onClick = navigateBack)
 
                 Spacer(modifier = Modifier.width(16.dp))
 
@@ -86,12 +144,13 @@ private fun ChangePasswordScreenContent() {
 
 
             Field(
-                value = "",
-                onValueChange = {},
+                value = currentPassword,
+                onValueChange = { currentPassword = it },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
+                visualTransformation = PasswordVisualTransformation(),
                 placeholder = stringResource(R.string.current_password)
             )
 
@@ -106,12 +165,13 @@ private fun ChangePasswordScreenContent() {
 
 
             Field(
-                value = "",
-                onValueChange = {},
+                value = newPassword,
+                onValueChange = { newPassword = it },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
+                visualTransformation = PasswordVisualTransformation(),
                 placeholder = stringResource(R.string.at_least_eight)
             )
 
@@ -127,17 +187,31 @@ private fun ChangePasswordScreenContent() {
 
 
             Field(
-                value = "",
-                onValueChange = {},
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
+                visualTransformation = PasswordVisualTransformation(),
                 placeholder = stringResource(R.string.repeat_password)
             )
 
 
             Spacer(modifier = Modifier.height(24.dp))
+
+
+            var lengthRule by remember(newPassword) {
+                mutableStateOf(newPassword.length >= 8)
+            }
+
+            var digitRule by remember(newPassword) {
+                mutableStateOf(newPassword.any { it.isDigit() })
+            }
+
+            var differentRule by remember(newPassword, currentPassword) {
+                mutableStateOf(newPassword != currentPassword)
+            }
 
 
             Column (
@@ -154,19 +228,20 @@ private fun ChangePasswordScreenContent() {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
 
+
                 PasswordRule(
                     text = stringResource(R.string.at_least_eight),
-                    isSatisfied = true
+                    isSatisfied = lengthRule
                 )
 
                 PasswordRule(
                     text = stringResource(R.string.one_number),
-                    isSatisfied = false
+                    isSatisfied = digitRule
                 )
 
                 PasswordRule(
                     text = stringResource(R.string.different_from_current),
-                    isSatisfied = false
+                    isSatisfied = differentRule
                 )
 
             }
@@ -176,9 +251,13 @@ private fun ChangePasswordScreenContent() {
 
 
             PrimaryButton(
-                onClick = {},
+                onClick = { onUpdatePasswordClicked(currentPassword, newPassword, confirmPassword) },
+                enabled = lengthRule && digitRule && differentRule && confirmPassword.length >= 8,
                 text = stringResource(R.string.update_password)
             )
+
+            if (content.isLoading)
+                LoadingBox()
 
         }
 
@@ -214,8 +293,6 @@ private fun PasswordRule(
     }
 
 
-
-
 }
 
 
@@ -224,6 +301,12 @@ private fun PasswordRule(
 @Composable
 private fun ChangePasswordScreenContentPreview() {
     PetPalTheme() {
-        ChangePasswordScreenContent()
+        ChangePasswordScreenContent(
+            content = ChangePasswordState(),
+            navigateBack = {},
+            onUpdatePasswordClicked = { _, _, _ -> },
+            snackBarHost = {}
+
+        )
     }
 }

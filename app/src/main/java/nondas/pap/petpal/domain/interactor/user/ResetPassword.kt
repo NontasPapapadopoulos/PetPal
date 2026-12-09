@@ -13,6 +13,9 @@ class ResetPassword @Inject constructor(
 
 
     override suspend fun invoke(params: Params) {
+        if (params.password != params.confirmPassword)
+            throw Exception("Passwords do not match")
+
         userRepository.changePassword(params.oldPassword, params.confirmPassword)
     }
 

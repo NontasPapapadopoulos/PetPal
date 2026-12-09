@@ -1,9 +1,11 @@
 package nondas.pap.petpal.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import nondas.pap.petpal.ui.screen.ChangePasswordScreen
 import nondas.pap.petpal.ui.screen.PetScreen
 import nondas.pap.petpal.ui.screen.ForgotPasswordScreen
 import nondas.pap.petpal.ui.screen.HomeScreen
@@ -56,7 +58,10 @@ fun Navigation() {
                     NavEntry(key = route) {
                         SettingsScreen(
                             navigateToHome = { backStack.add(Home) },
-                            navigateToLogin = { backStack.add(Login) },
+                            navigateToLogin = {
+                                backStack.clear()
+                                backStack.add(Login)
+                            },
                             navigateToChangePassword = { backStack.add(ChangePassword) }
                         )
                     }
@@ -100,6 +105,13 @@ fun Navigation() {
                             navigateBack = { backStack.removeLastOrNull() },
                             petId = route.petId,
                             medicineId = route.medicineId
+                        )
+                    }
+
+                is ChangePassword ->
+                    NavEntry(key = route) {
+                        ChangePasswordScreen(
+                            navigateBack = { backStack.removeLastOrNull() }
                         )
                     }
 

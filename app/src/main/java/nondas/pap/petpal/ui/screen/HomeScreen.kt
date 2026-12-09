@@ -114,7 +114,13 @@ private fun HomeContent(
                     )
 
                     Text(
-                        text = "Hi, ${content.user.fullName.split(" ")[0].capitalize()}",
+                        text = "Hi, ${
+                            content.user.fullName.split(" ")[0].replaceFirstChar {
+                                if (it.isLowerCase()) 
+                                    it.titlecase(Locale.ROOT) 
+                                else it.toString()
+                            }
+                        }",
                         style = MaterialTheme.typography.headlineSmall
                     )
                 }
