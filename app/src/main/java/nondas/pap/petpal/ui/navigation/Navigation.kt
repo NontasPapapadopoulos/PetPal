@@ -12,7 +12,6 @@ import nondas.pap.petpal.ui.screen.LoginScreen
 import nondas.pap.petpal.ui.screen.MedicineScreen
 import nondas.pap.petpal.ui.screen.PetDetailsScreen
 import nondas.pap.petpal.ui.screen.RegisterScreen
-import nondas.pap.petpal.ui.screen.ResetPasswordScreen
 import nondas.pap.petpal.ui.screen.SettingsScreen
 
 @Composable
@@ -71,16 +70,9 @@ fun Navigation(
                     NavEntry(key = route) {
                         ForgotPasswordScreen(
                             navigateToLoginScreen = { backStack.add(Login) },
-                            navigateToResetPasswordScreen = { backStack.add(ResetPassword) },
                         )
                     }
 
-                is ResetPassword ->
-                    NavEntry(key = route) {
-                        ResetPasswordScreen(
-                            navigateToHomeScreen = { backStack.add(Home) },
-                        )
-                    }
 
                 is PetDetails ->
                     NavEntry(key = route) {

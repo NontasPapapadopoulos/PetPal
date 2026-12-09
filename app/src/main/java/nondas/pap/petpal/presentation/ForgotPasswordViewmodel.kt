@@ -29,7 +29,7 @@ class ForgotPasswordViewmodel @Inject constructor(
                         _messageFlow.emit("Email sent")
                     },
                     onFailure = {
-                        _messageFlow.emit("Email not found")
+                        _messageFlow.emit(it.message ?: "Something went wrong")
                     }
                 )
         }

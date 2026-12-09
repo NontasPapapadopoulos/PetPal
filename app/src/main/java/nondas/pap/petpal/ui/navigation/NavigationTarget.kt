@@ -29,10 +29,6 @@ object ForgotPassword: NavKey
 
 
 @Serializable
-object ResetPassword: NavKey
-
-
-@Serializable
 object ChangePassword: NavKey
 
 
