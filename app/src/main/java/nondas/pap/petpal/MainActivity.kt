@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 import nondas.pap.petpal.presentation.MainViewModel
 import nondas.pap.petpal.ui.navigation.Navigation
@@ -26,9 +27,13 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.state.collectAsStateWithLifecycle()
 
             PetPalTheme(darkTheme = settings.darkThemeEnabled) {
-                Navigation()
+                Navigation(isUserSignedIn())
             }
         }
+    }
+
+    private fun isUserSignedIn(): Boolean {
+        return FirebaseAuth.getInstance().currentUser != null
     }
 }
 

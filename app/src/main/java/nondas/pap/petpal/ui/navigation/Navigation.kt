@@ -1,7 +1,6 @@
 package nondas.pap.petpal.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -17,9 +16,11 @@ import nondas.pap.petpal.ui.screen.ResetPasswordScreen
 import nondas.pap.petpal.ui.screen.SettingsScreen
 
 @Composable
-fun Navigation() {
+fun Navigation(
+    isUserSignedIn: Boolean
+) {
 
-    val backStack = rememberNavBackStack(Login)
+    val backStack = rememberNavBackStack(if (isUserSignedIn) Home else Login)
 
 
     NavDisplay(
