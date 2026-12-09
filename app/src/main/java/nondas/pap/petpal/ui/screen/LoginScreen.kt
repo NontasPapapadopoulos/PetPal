@@ -55,10 +55,8 @@ import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.composable.SecondaryButton
 import nondas.pap.petpal.ui.theme.PetPalTheme
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
+import nondas.pap.petpal.ui.launchCredential
 
 
 @Composable
@@ -77,6 +75,11 @@ fun LoginScreen(
 
     val snackBarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(Unit) {
+        viewModel.messageFlow.collectLatest { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -284,36 +287,7 @@ private fun LoginContent(
     }
 }
 
-suspend fun launchCredential(
-    context: Context,
-    onRequestResult: (String) -> Unit
-) {
-    try {
-        val signInWithGoogleOption = GetSignInWithGoogleOption
-            .Builder(serverClientId = context.getString(R.string.default_web_client_id))
-            .build()
 
-
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(signInWithGoogleOption)
-            .build()
-
-        val result = CredentialManager.create(context).getCredential(
-            request = request,
-            context = context
-        )
-
-        val googleIdToken = GoogleIdTokenCredential
-            .createFrom(result.credential.data).idToken
-
-        onRequestResult(googleIdToken)
-
-    } catch (e: NoCredentialException) {
-        Log.d("ERROR", e.message.orEmpty())
-    } catch (e: androidx.credentials.exceptions.GetCredentialException) {
-
-    }
-}
 
 
 @Composable

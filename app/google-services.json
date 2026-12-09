@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "312294420580-i38vde1spi793bg01v3jkfqd43heges0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nondas.pap.petpal",
+            "certificate_hash": "2fc36a7f7e73afd6d12e901e1ee073133cb441e6"
+          }
+        },
+        {
           "client_id": "312294420580-9bqr6pclladaqdkaoe5tmrr67aa4maft.apps.googleusercontent.com",
           "client_type": 3
         }

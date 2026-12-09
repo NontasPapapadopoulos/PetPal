@@ -27,6 +27,9 @@ class LoginViewModel @Inject constructor(
     private val _navigationFlow = MutableSharedFlow<Unit>()
     val navigationFlow: SharedFlow<Unit> = _navigationFlow
 
+    private val _messageFlow = MutableSharedFlow<String>()
+    val messageFlow: SharedFlow<String> = _messageFlow
+
     fun onLogin(email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -50,7 +53,9 @@ class LoginViewModel @Inject constructor(
                     onSuccess = {
                         _navigationFlow.emit(Unit)
                     },
-                    onFailure = { }
+                    onFailure = {
+                        _messageFlow.emit(it.message ?: "Something went wrong")
+                    }
                 )
         }
     }
@@ -58,9 +63,6 @@ class LoginViewModel @Inject constructor(
 
 }
 
-sealed interface LoginEvent {
-    object onLogin: LoginEvent
-}
 
 
 data class LoginState(

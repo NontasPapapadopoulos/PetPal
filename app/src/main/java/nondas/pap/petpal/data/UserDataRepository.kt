@@ -1,13 +1,16 @@
 package nondas.pap.petpal.data
 
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
+import nondas.pap.petpal.domain.model.ReAuthCredential
 import nondas.pap.petpal.domain.model.User
 import nondas.pap.petpal.domain.repository.UserRepository
 
@@ -15,11 +18,11 @@ class UserDataRepository(
     private val firestore: FirebaseFirestore
 ): UserRepository {
 
+    private fun getUser(): FirebaseUser = (FirebaseAuth.getInstance().currentUser
+        ?: throw IllegalStateException("Not authenticated"))
 
     override fun get(): Flow<User> {
-        val user = FirebaseAuth.getInstance().currentUser
-            ?: throw IllegalStateException("Not authenticated")
-
+        val user = getUser()
 
         return firestore.collection(COLLECTION_NAME)
             .document(user.uid)
@@ -73,8 +76,7 @@ class UserDataRepository(
     }
 
     override suspend fun changePassword(oldPassword: String, newPassword: String) {
-        val user = FirebaseAuth.getInstance().currentUser
-            ?: throw IllegalStateException("Not authenticated")
+        val user = getUser()
 
         val credential = EmailAuthProvider.getCredential(user.email!!, oldPassword)
         user.reauthenticate(credential).await()
@@ -93,11 +95,11 @@ class UserDataRepository(
         FirebaseAuth.getInstance().signOut()
     }
 
-    override suspend fun deleteAccount(password: String) {
-        val user = FirebaseAuth.getInstance().currentUser
-            ?: throw IllegalStateException("Not authenticated")
+    // TODO: This needs testing again
+    override suspend fun deleteAccount(reAuthCredential: ReAuthCredential) {
+        val user = getUser()
+        val credential = getCredential(user, reAuthCredential)
 
-        val credential = EmailAuthProvider.getCredential(user.email!!, password)
         user.reauthenticate(credential).await()
 
         val uid = user.uid
@@ -109,6 +111,21 @@ class UserDataRepository(
             .await()
 
         user.delete().await()
+    }
+
+    override suspend fun isGoogleUser(): Boolean {
+        val user = getUser()
+        return user.providerData.any { it.providerId == "google.com" }
+    }
+
+    private fun getCredential(user: FirebaseUser, reAuthCredential: ReAuthCredential): AuthCredential {
+        return when (reAuthCredential) {
+            is ReAuthCredential.Password -> EmailAuthProvider.getCredential(user.email!!, reAuthCredential.value)
+            is ReAuthCredential.GoogleToken -> GoogleAuthProvider.getCredential(reAuthCredential.idToken, null)
+            else -> {
+                throw IllegalStateException("")
+            }
+        }
 
     }
 
