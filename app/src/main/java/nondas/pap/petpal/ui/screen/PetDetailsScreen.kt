@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Vaccines
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -37,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,6 +47,7 @@ import nondas.pap.petpal.presentation.PetState
 import nondas.pap.petpal.presentation.PetDetailsViewModel
 import nondas.pap.petpal.ui.composable.ChoiceItem
 import nondas.pap.petpal.ui.composable.SelectionRow
+import nondas.pap.petpal.ui.getAge
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -72,7 +71,9 @@ fun PetDetailsScreen(
         content = state,
         onBackClicked = navigateBack,
         onEditClicked = navigateToEditPet,
-        onAddMedicineClicked = { petId -> navigateToMedicine(petId, "") },
+        onAddMedicineClicked = {
+            petId -> navigateToMedicine(petId, "")
+        },
         onMedicineClicked = { petId, medicineId -> navigateToMedicine(petId, medicineId) }
     )
 }
@@ -154,7 +155,7 @@ private fun PetContent(
                     name = content.pet.name,
                     sex = content.pet.sex.name,
                     breed = content.pet.breed,
-                    age = content.pet.getAge(),
+                    birthdate = content.pet.birthday,
                     weight = content.pet.weight,
                     chipNumber = content.pet.microchipNumber
                 )
@@ -219,7 +220,7 @@ private fun PetDetails(
     name: String,
     sex: String,
     breed: String,
-    age: String,
+    birthdate: String,
     weight: String,
     chipNumber: String
 ) {
@@ -241,11 +242,14 @@ private fun PetDetails(
             )
 
             Text(
-                text = "$breed · $sex · $age y"
+                text = "$breed · $sex · ${birthdate.getAge()} y"
             )
 
+            val text = if (chipNumber.isNotEmpty()) "$weight kg · Chip [$chipNumber]"
+            else "$weight kg"
+
             Text(
-                text = "$weight kg · Chip [$chipNumber]"
+                text = text
             )
         }
 

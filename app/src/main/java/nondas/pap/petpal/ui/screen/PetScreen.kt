@@ -3,6 +3,7 @@ package nondas.pap.petpal.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,11 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,10 +45,12 @@ import nondas.pap.petpal.domain.model.Pet
 import nondas.pap.petpal.domain.model.enums.Sex
 import nondas.pap.petpal.domain.model.enums.Specie
 import nondas.pap.petpal.presentation.PetViewModel
+import nondas.pap.petpal.ui.composable.DatePicker
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.composable.SelectionRow
+import nondas.pap.petpal.ui.isValidDecimalInput
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -90,6 +89,8 @@ private fun PetContent(
     onSavePetClicked: (Pet) -> Unit,
     onUpdatePetClicked: (Pet) -> Unit
 ) {
+    var showDatePicker by remember { mutableStateOf(false) }
+
 
     var name by remember(content.name) { mutableStateOf(content.name) }
     var specie by remember(content.specie) { mutableStateOf(content.specie) }
@@ -241,18 +242,18 @@ private fun PetContent(
                         text = stringResource(R.string.birth_date)
                     )
 
-                    Field(
-                        value = birthday,
-                        onValueChange = {
-                            if (it.length <= 8 && it.all { c -> c.isDigit() })
-                                birthday = it
-                        },
-                        placeholder = "DD / MM / YYYY",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number
-                        ),
-                        visualTransformation = DateVisualTransformation,
+                    Box(
+                        modifier = Modifier
+                            .clickable(onClick = { showDatePicker = !showDatePicker })
+                    ) {
+                        Field(
+                            value = birthday,
+                            onValueChange = {},
+                            placeholder = "DD / MM / YYYY",
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth()
                         )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -265,8 +266,11 @@ private fun PetContent(
 
                     Field(
                         value = weight,
-                        onValueChange = { weight = it },
-                        placeholder = "10 kg",
+                        onValueChange = {
+                            if (it.isValidDecimalInput())
+                                weight = it
+                        },
+                        placeholder = "10",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number
                         ),
@@ -338,6 +342,13 @@ private fun PetContent(
                 else stringResource(R.string.update_pet)
             )
 
+            if (showDatePicker) {
+                DatePicker(
+                    onDismissRequest = { showDatePicker = false },
+                    onDateChanged = { birthday = it }
+                )
+            }
+
         }
     }
 
@@ -399,35 +410,6 @@ private fun PetContentPreview() {
         onSavePetClicked = {},
         onUpdatePetClicked = {},
         onBackClicked = {}
-        )
-    }
-}
-
-
-object DateVisualTransformation : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val trimmed = text.text.take(8)
-        var output = ""
-        for (i in trimmed.indices) {
-            output += trimmed[i]
-            if (i == 1 || i == 3) output += " / "
-        }
-        return TransformedText(
-            AnnotatedString(output),
-            object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int =
-                    when {
-                        offset <= 2 -> offset
-                        offset <= 4 -> offset + 3
-                        else -> offset + 6
-                    }
-                override fun transformedToOriginal(offset: Int): Int =
-                    when {
-                        offset <= 2 -> offset
-                        offset <= 5 -> offset - 3
-                        else -> offset - 6
-                    }
-            }
         )
     }
 }

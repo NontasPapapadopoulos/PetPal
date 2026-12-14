@@ -46,6 +46,7 @@ import nondas.pap.petpal.ui.Screen
 import nondas.pap.petpal.ui.composable.Badge
 import nondas.pap.petpal.ui.composable.BottomAppBar
 import nondas.pap.petpal.ui.composable.ForwardArrowIcon
+import nondas.pap.petpal.ui.getAge
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 import java.text.SimpleDateFormat
@@ -156,7 +157,7 @@ private fun HomeContent(
                         name = pet.name,
                         specie = pet.specie,
                         breed = pet.breed,
-                        age = pet.birthday,
+                        birthdate = pet.birthday,
                         onClick = {
                             onPetClicked(pet.id)
                         }
@@ -202,7 +203,7 @@ private fun PetItem(
     name: String,
     specie: Specie,
     breed: String,
-    age: String,
+    birthdate: String,
     onClick: () -> Unit
 ) {
 
@@ -235,7 +236,7 @@ private fun PetItem(
                 )
 
                 Text(
-                    text = "$specie · $breed · $age y",
+                    text = "$specie · $breed · ${birthdate.getAge()} y",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

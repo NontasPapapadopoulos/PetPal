@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForwardIos
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,9 +52,11 @@ import nondas.pap.petpal.presentation.MedicineState
 import nondas.pap.petpal.presentation.MedicineViewModel
 import nondas.pap.petpal.ui.composable.Badge
 import nondas.pap.petpal.ui.composable.ChoiceItem
+import nondas.pap.petpal.ui.composable.DatePicker
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
+import nondas.pap.petpal.ui.isValidDecimalInput
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 import java.text.SimpleDateFormat
@@ -104,9 +109,10 @@ private fun MedicineContent(
                 .verticalScroll(rememberScrollState())
 
         ) {
+            var showDatePicker by remember { mutableStateOf(false) }
+
             var selectedPetId by remember() { mutableStateOf(content.medicine.petId) }
             var selectedRepeat by remember(content.medicine.repeat) { mutableStateOf(content.medicine.repeat) }
-//            var selectedTab by remember { mutableStateOf(Tab.ScheduleReminder) }
             var medicineType by remember(content.medicine.type) { mutableStateOf(content.medicine.type) }
             var name by remember(content.medicine.name) { mutableStateOf(content.medicine.name) }
             var dose by remember(content.medicine.dose) { mutableStateOf(content.medicine.dose) }
@@ -129,37 +135,6 @@ private fun MedicineContent(
 
             }
 
-//            Spacer(modifier = Modifier.height(24.dp))
-
-//            SelectionRow(
-//                firstOption = Tab.ScheduleReminder,
-//                secondOption = Tab.LogPastDose,
-//                selected = selectedTab,
-//                onFirstSelected = { selectedTab = Tab.ScheduleReminder },
-//                onSecondSelected = { selectedTab = Tab.LogPastDose }
-//            )
-
-
-
-            // medicine exists, and we don't want to change pet.
-//            if (content.medicine.id.isEmpty()) {
-//                Spacer(modifier = Modifier.height(16.dp))
-//
-//                FieldLabel(text = stringResource(R.string.forr))
-//
-//                FlowRow(
-//                    modifier = Modifier.fillMaxWidth(),
-//                    horizontalArrangement = Arrangement.SpaceBetween
-//                ) {
-//                    content.pets.forEach {
-//                        PetItem(
-//                            name = it.name,
-//                            isSelected = it.id == selectedPetId,
-//                            onClick = { selectedPetId = it.id }
-//                        )
-//                    }
-//                }
-//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -174,7 +149,8 @@ private fun MedicineContent(
                 MedicineType.entries.forEach {
                     MedicineItem(
                         name = it.name,
-                        isSelected = it == medicineType
+                        isSelected = it == medicineType,
+                        onClick = { medicineType = it }
                     )
                 }
             }
@@ -201,8 +177,14 @@ private fun MedicineContent(
 
                     Field(
                         value = dose,
-                        onValueChange = { dose = it },
-                        placeholder = "e.g. 1 tablet"
+                        onValueChange = {
+                            if (it.isValidDecimalInput())
+                                dose = it
+                        },
+                        placeholder = "e.g. 1 tablet",
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        )
                     )
                 }
 
@@ -214,11 +196,17 @@ private fun MedicineContent(
                     )
 
 
-                    Field(
-                        value = date,
-                        onValueChange = { date = it },
-                        placeholder = "DD / MM / YYYY",
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clickable(onClick = { showDatePicker = !showDatePicker })
+                    ) {
+                        Field(
+                            value = date,
+                            onValueChange = {},
+                            placeholder = "DD / MM / YYYY",
+                            enabled = false
+                        )
+                    }
                 }
             }
 
@@ -265,16 +253,13 @@ private fun MedicineContent(
 
             PrimaryButton(
                 onClick = {
-//                    val formatter = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
-//                    val date = formatter.parse(date)
-
                     val medicine = Medicine(
                         id = "",
                         ownerId = "",
                         petId = selectedPetId,
                         name = name,
                         type = medicineType,
-                        date = Timestamp(Date()),
+                        date = date,
                         notes = notes,
                         repeat = selectedRepeat,
                         dose = dose
@@ -288,6 +273,14 @@ private fun MedicineContent(
                 modifier = Modifier.padding(top = 24.dp)
             )
 
+
+
+            if (showDatePicker) {
+                DatePicker(
+                    onDismissRequest = { showDatePicker = false },
+                    onDateChanged = { date = it }
+                )
+            }
         }
     }
 }
@@ -341,7 +334,8 @@ private fun PetItem(
 @Composable
 private fun MedicineItem(
     name: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit
 ) {
     val borderWidth = if (isSelected) 2.dp else 1.dp
     val borderColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
@@ -351,6 +345,7 @@ private fun MedicineItem(
 
     Row(
         modifier = Modifier
+            .clickable { onClick() }
             .border(width = borderWidth, color = borderColor, shape = PetPalShapes.medium)
             .background(color = backgroundColor, shape = PetPalShapes.medium)
             .padding(horizontal = 12.dp, vertical = 16.dp)

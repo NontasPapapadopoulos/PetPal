@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -29,6 +28,7 @@ fun Field(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     placeholder: String = "",
     readOnly: Boolean = false,
+    enabled: Boolean = true,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     modifier: Modifier = Modifier
 ) {
@@ -51,9 +51,12 @@ fun Field(
         colors = OutlinedTextFieldDefaults.colors().copy(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            disabledTextColor = MaterialTheme.colorScheme.onBackground
         ),
         visualTransformation = visualTransformation,
         readOnly = readOnly,
+        enabled = enabled,
         modifier = modifier.fillMaxWidth()
             .height(52.dp),
     )
@@ -79,9 +82,10 @@ private fun FieldPreview() {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Field(
-                    value = "",
+                    value = "123123",
                     placeholder = "Hello World!",
                     onValueChange = {},
+                    enabled = false
                 )
 
             }

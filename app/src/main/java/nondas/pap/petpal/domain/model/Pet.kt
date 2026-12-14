@@ -14,6 +14,4 @@ data class Pet(
     val breed: String = "",
     val microchipNumber: String = "",
     val photoUrl: String? = null
-) {
-    fun getAge() = "222" // TODO
-}
+)

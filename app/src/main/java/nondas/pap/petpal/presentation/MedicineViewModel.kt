@@ -100,7 +100,7 @@ data class MedicineState(
         petId = "",
         name = "",
         type = MedicineType.Vaccine,
-        date = null,
+        date = "",
         notes = "",
         repeat = Repeat.Once,
         dose = "",
