@@ -26,8 +26,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,14 +44,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import nondas.pap.petpal.ui.composable.BackButton
 import nondas.pap.petpal.R
 import nondas.pap.petpal.presentation.PetState
 import nondas.pap.petpal.presentation.PetDetailsViewModel
 import nondas.pap.petpal.ui.composable.ChoiceItem
+import nondas.pap.petpal.ui.composable.DeleteButton
 import nondas.pap.petpal.ui.composable.SelectionRow
 import nondas.pap.petpal.ui.daysLeft
 import nondas.pap.petpal.ui.getAge
+import nondas.pap.petpal.ui.isOverdue
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -67,6 +73,19 @@ fun PetDetailsScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) {
+        viewModel.navigationFlow.collectLatest {
+            navigateBack()
+        }
+    }
+
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.messageFlow.collectLatest { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
 
     PetContent(
         content = state,
@@ -75,8 +94,11 @@ fun PetDetailsScreen(
         onAddMedicineClicked = {
             petId -> navigateToMedicine(petId, "")
         },
-        onMedicineClicked = { petId, medicineId -> navigateToMedicine(petId, medicineId) }
+        onMedicineClicked = { petId, medicineId -> navigateToMedicine(petId, medicineId) },
+        onDeleteClicked = { viewModel.deletePet() },
+        snackBarHost = { SnackbarHost(snackBarHostState) },
     )
+
 }
 
 
@@ -86,9 +108,14 @@ private fun PetContent(
     onBackClicked: () -> Unit,
     onEditClicked: (String) -> Unit,
     onAddMedicineClicked: (String) -> Unit,
-    onMedicineClicked: (String, String) -> Unit
+    onMedicineClicked: (String, String) -> Unit,
+    onDeleteClicked: () -> Unit,
+    snackBarHost: @Composable () -> Unit
 ) {
     Scaffold(
+        snackbarHost = {
+            snackBarHost()
+        },
         floatingActionButton = {
             Button(
                 onClick = { onAddMedicineClicked(content.pet.id) },
@@ -137,19 +164,26 @@ private fun PetContent(
                 ) {
                     BackButton { onBackClicked() }
 
-                    Button(
-                        onClick = { onEditClicked(content.pet.id) },
-                        colors = ButtonDefaults.buttonColors().copy(
-                            containerColor = MaterialTheme.colorScheme.outlineVariant
-                        ),
-                        shape = PetPalShapes.medium,
-                        modifier = Modifier.height(48.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.edit_pet),
-                            color = MaterialTheme.colorScheme.primary
+                    Row {
+                        Button(
+                            onClick = { onEditClicked(content.pet.id) },
+                            colors = ButtonDefaults.buttonColors().copy(
+                                containerColor = MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            shape = PetPalShapes.medium,
+                            modifier = Modifier.height(48.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.edit_pet),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        DeleteButton(
+                            onClick = onDeleteClicked
                         )
                     }
+
                 }
 
                 PetDetails(
@@ -206,7 +240,6 @@ private fun PetContent(
                             type = it.type.name,
                             date = it.date,
                             frequency = it.repeat.name,
-                            daysLeft = it.date.daysLeft(),
                             onClick = { onMedicineClicked(content.pet.id, it.id) }
                         )
                     }
@@ -278,11 +311,9 @@ private fun MedicineItem(
     type: String,
     date: String,
     frequency: String,
-    daysLeft: String,
     onClick: () -> Unit
 
 ) {
-
 
     val colors = listOf(
         MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer,
@@ -338,7 +369,6 @@ private fun MedicineItem(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-
             Column {
                 if (description.isNotEmpty()) {
                     Text(
@@ -348,7 +378,7 @@ private fun MedicineItem(
                 }
 
                 Text(
-                    text ="$type · $date · $frequency",
+                    text ="$type\n$date\n$frequency",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -356,19 +386,21 @@ private fun MedicineItem(
 
             Spacer(modifier = Modifier.weight(1f))
 
+            val backgroundColor = if (date.isOverdue()) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.primaryContainer
+            val textColor = if (date.isOverdue()) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.primary
 
             Text(
-                text = daysLeft,
-                color = MaterialTheme.colorScheme.primary,
+                text = date.daysLeft(),
+                color = textColor,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier
                     .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = backgroundColor,
                         shape = PetPalShapes.extraSmall
                     )
                     .padding(vertical = 8.dp, horizontal = 12.dp)
-
-
             )
         }
 
@@ -390,7 +422,9 @@ private fun PetContentContent() {
             onBackClicked = {},
             onEditClicked = {},
             onMedicineClicked = { _, _ -> },
-            onAddMedicineClicked = {}
+            onAddMedicineClicked = {},
+            onDeleteClicked = {},
+            snackBarHost = {}
         )
     }
 }

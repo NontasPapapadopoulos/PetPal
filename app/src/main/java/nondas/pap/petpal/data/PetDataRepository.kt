@@ -49,18 +49,18 @@ class PetDataRepository(
             .await()
     }
 
-    override suspend fun delete(pet: Pet) {
-        deletePetMedicines(pet)
+    override suspend fun delete(petId: String) {
+        deletePetMedicines(petId)
 
         firestore.collection(COLLECTION_NAME)
-            .document(pet.id)
+            .document(petId)
             .delete()
             .await()
     }
 
-    private suspend fun deletePetMedicines(pet: Pet) {
+    private suspend fun deletePetMedicines(petId: String) {
         val medicines = firestore
-            .collection(COLLECTION_NAME).document(pet.id)
+            .collection(COLLECTION_NAME).document(petId)
             .collection(MEDICINE_SUBCOLLECTION)
             .get()
             .await()

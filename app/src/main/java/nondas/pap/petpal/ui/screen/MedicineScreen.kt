@@ -25,6 +25,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +55,7 @@ import nondas.pap.petpal.presentation.MedicineViewModel
 import nondas.pap.petpal.ui.composable.Badge
 import nondas.pap.petpal.ui.composable.ChoiceItem
 import nondas.pap.petpal.ui.composable.DatePicker
+import nondas.pap.petpal.ui.composable.DeleteButton
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
@@ -81,13 +84,23 @@ fun MedicineScreen(
         }
     }
 
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.messageFlow.collectLatest { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     MedicineContent(
         content = state,
         onBackClicked = navigateBack,
+        onDeleteClicked = { viewModel.onDeleteMedicine() },
         onSaveMedicine = { viewModel.onAddMedicine(it) },
-        onUpdateMedicine = { viewModel.onUpdateMedicine(it) }
+        onUpdateMedicine = { viewModel.onUpdateMedicine(it) },
+        snackBarHost = { SnackbarHost(snackBarHostState) }
     )
 
 }
@@ -97,11 +110,17 @@ fun MedicineScreen(
 private fun MedicineContent(
     content: MedicineState,
     onBackClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
     onSaveMedicine: (Medicine) -> Unit,
     onUpdateMedicine: (Medicine) -> Unit,
+    snackBarHost: @Composable () -> Unit
 ) {
 
-    Scaffold {
+    Scaffold (
+        snackbarHost = {
+            snackBarHost()
+        }
+    ){
         Column(
             modifier = Modifier.padding(it)
                 .fillMaxSize()
@@ -116,22 +135,29 @@ private fun MedicineContent(
             var medicineType by remember(content.medicine.type) { mutableStateOf(content.medicine.type) }
             var name by remember(content.medicine.name) { mutableStateOf(content.medicine.name) }
             var dose by remember(content.medicine.dose) { mutableStateOf(content.medicine.dose) }
-            var date: String by remember((content.medicine.date)) { mutableStateOf(content.medicine.date.toString()) }
+            var date: String by remember((content.medicine.date)) { mutableStateOf(content.medicine.date) }
             var notes by remember(content.medicine.notes) { mutableStateOf(content.medicine.notes) }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+
             ) {
                 BackButton { onBackClicked() }
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-
                 Text(
                     text = stringResource(R.string.add_medicine),
                     style = MaterialTheme.typography.titleLarge
                 )
+
+                if (content.medicine.id.isNotEmpty()) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    DeleteButton(
+                        onClick = onDeleteClicked
+                    )
+                }
 
             }
 
@@ -474,7 +500,9 @@ private fun MedicineContentPreview() {
             onSaveMedicine = {},
             onBackClicked = {},
             onUpdateMedicine = {},
-            content = MedicineState()
+            onDeleteClicked = {},
+            content = MedicineState().copy(medicine = MedicineState().medicine.copy(id = "asdsa")),
+            snackBarHost = {}
         )
     }
 }

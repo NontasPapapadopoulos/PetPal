@@ -51,7 +51,12 @@ fun String.daysLeft(): String {
         return period.months.toString() + " Months overdue"
     }
     else return abs(period.months).toString() + " Months left"
+}
 
+fun String.isOverdue(): Boolean {
+    if (this.isEmpty()) return true
+    val medicineDate = LocalDate.parse(this, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    return medicineDate < LocalDate.now()
 }
 
 //fun String.daysLeft(): String {

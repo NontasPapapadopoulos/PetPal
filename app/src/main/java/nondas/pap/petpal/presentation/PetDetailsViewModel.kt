@@ -6,13 +6,17 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import nondas.pap.petpal.domain.interactor.medicine.GetMedicines
+import nondas.pap.petpal.domain.interactor.pet.DeletePet
 import nondas.pap.petpal.domain.interactor.pet.GetPet
 import nondas.pap.petpal.domain.model.Medicine
 import nondas.pap.petpal.domain.model.Pet
@@ -24,6 +28,7 @@ import nondas.pap.petpal.domain.model.enums.Specie
 class PetDetailsViewModel @AssistedInject constructor(
     private val getMedicines: GetMedicines,
     private val getPet: GetPet,
+    private val deletePet: DeletePet,
     @Assisted private val petId: String
 ) : ViewModel() {
 
@@ -31,6 +36,12 @@ class PetDetailsViewModel @AssistedInject constructor(
     interface Factory {
         fun create(petId: String): PetDetailsViewModel
     }
+
+    private val _navigationFlow = MutableSharedFlow<Unit>()
+    val navigationFlow: SharedFlow<Unit> = _navigationFlow
+
+    private val _messageFlow = MutableSharedFlow<String>()
+    val messageFlow: SharedFlow<String> = _messageFlow
 
     private val petFlow = getPet.execute(GetPet.Params(petId))
         .map { it.getOrThrow() }
@@ -55,6 +66,22 @@ class PetDetailsViewModel @AssistedInject constructor(
         started = SharingStarted.WhileSubscribed()
     )
 
+
+    fun deletePet() {
+        viewModelScope.launch {
+            deletePet.execute(DeletePet.Params(petId))
+                .fold(
+                    onSuccess = {
+                        _navigationFlow.emit(Unit)
+                        _messageFlow.emit("Pet deleted")
+
+                    },
+                    onFailure = {
+                        _messageFlow.emit(it.message ?: "Something when wrong")
+                    }
+                )
+        }
+    }
 
 }
 

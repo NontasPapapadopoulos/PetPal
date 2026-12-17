@@ -9,11 +9,11 @@ import javax.inject.Inject
 class DeletePet @Inject constructor(
     private val petRepository: PetRepository,
     @IoDispatcher dispatcher: CoroutineDispatcher
-): SuspendUseCase<Unit, Unit>(dispatcher) {
+): SuspendUseCase<Unit, DeletePet.Params>(dispatcher) {
 
-    override suspend fun invoke(params: Unit) {
-        TODO("Not yet implemented")
+    override suspend fun invoke(params: Params) {
+        petRepository.delete(params.petId)
     }
 
-
+    data class Params(val petId: String)
 }

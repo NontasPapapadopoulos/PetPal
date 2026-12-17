@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nondas.pap.petpal.domain.execute
 import nondas.pap.petpal.domain.interactor.medicine.AddMedicine
+import nondas.pap.petpal.domain.interactor.medicine.DeleteMedicine
 import nondas.pap.petpal.domain.interactor.medicine.GetMedicine
 import nondas.pap.petpal.domain.interactor.medicine.UpdateMedicine
 import nondas.pap.petpal.domain.interactor.pet.GetPets
@@ -30,6 +31,7 @@ class MedicineViewModel @AssistedInject constructor(
     private val getMedicine: GetMedicine,
     private val addMedicine: AddMedicine,
     private val updateMedicine: UpdateMedicine,
+    private val deleteMedicine: DeleteMedicine,
     private val getPets: GetPets,
     @Assisted("petId") private val petId: String,
     @Assisted("medicineId") private val medicineId: String
@@ -45,6 +47,9 @@ class MedicineViewModel @AssistedInject constructor(
 
     private val _navigationFlow = MutableSharedFlow<Unit>()
     val navigationFlow: SharedFlow<Unit> = _navigationFlow
+
+    private val _messageFlow = MutableSharedFlow<String>()
+    val messageFlow: SharedFlow<String> = _messageFlow
 
 
     private val petsFlow = getPets.execute()
@@ -86,6 +91,21 @@ class MedicineViewModel @AssistedInject constructor(
                 .fold(
                     onSuccess = { _navigationFlow.emit(Unit) },
                     onFailure = {}
+                )
+        }
+    }
+
+    fun onDeleteMedicine() {
+        viewModelScope.launch {
+            deleteMedicine.execute(DeleteMedicine.Params(state.value.medicine))
+                .fold(
+                    onSuccess = {
+                        _navigationFlow.emit(Unit)
+                        _messageFlow.emit("Medicine deleted")
+                    },
+                    onFailure = {
+                        _messageFlow.emit(it.message ?: "Something went wrong")
+                    }
                 )
         }
     }

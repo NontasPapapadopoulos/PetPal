@@ -8,5 +8,5 @@ interface PetRepository {
     fun getAll(): Flow<List<Pet>>
     suspend fun add(pet: Pet)
     suspend fun update(pet: Pet)
-    suspend fun delete(pet: Pet)
+    suspend fun delete(petId: String)
 }
