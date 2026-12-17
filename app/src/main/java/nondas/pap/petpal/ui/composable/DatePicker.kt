@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -18,9 +19,26 @@ import nondas.pap.petpal.ui.toDate
 @Composable
 fun DatePicker(
     onDismissRequest: () -> Unit,
-    onDateChanged: (String) -> Unit
+    onDateChanged: (String) -> Unit,
+    allowPreviousDates: Boolean = true,
+    allowFutureDates: Boolean = true
 ) {
-    val datePickerState = rememberDatePickerState()
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val today = System.currentTimeMillis()
+                val todayStart = today - (today % (24 * 60 * 60 * 1000))
+
+                if (!allowPreviousDates)
+                    return utcTimeMillis >= todayStart
+
+                if (!allowFutureDates)
+                    return utcTimeMillis <= todayStart
+
+                return true
+            }
+        }
+    )
     datePickerState.selectedDateMillis?.let {
         onDateChanged(it.toDate())
     }

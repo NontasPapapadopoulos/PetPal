@@ -47,6 +47,7 @@ import nondas.pap.petpal.presentation.PetState
 import nondas.pap.petpal.presentation.PetDetailsViewModel
 import nondas.pap.petpal.ui.composable.ChoiceItem
 import nondas.pap.petpal.ui.composable.SelectionRow
+import nondas.pap.petpal.ui.daysLeft
 import nondas.pap.petpal.ui.getAge
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
@@ -197,15 +198,18 @@ private fun PetContent(
                 }
 
                 content.medicines.forEach {
-                    MedicineItem(
-                        imageVector = Icons.Outlined.Vaccines,
-                        description = it.name,
-                        type = it.type.name,
-                        date = it.date.toString(),
-                        frequency = it.repeat.name,
-                        daysLeft = "In 3 days", // TODO
-                        onClick = { onMedicineClicked(content.pet.id, it.id) }
-                    )
+                    if (selectedMedicine.name == it.type.name ||
+                        selectedMedicine == MedicineChoice.All) {
+                        MedicineItem(
+                            imageVector = Icons.Outlined.Vaccines,
+                            description = it.name,
+                            type = it.type.name,
+                            date = it.date,
+                            frequency = it.repeat.name,
+                            daysLeft = it.date.daysLeft(),
+                            onClick = { onMedicineClicked(content.pet.id, it.id) }
+                        )
+                    }
                 }
 
             }
@@ -336,11 +340,12 @@ private fun MedicineItem(
 
 
             Column {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-
+                if (description.isNotEmpty()) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                }
 
                 Text(
                     text ="$type · $date · $frequency",

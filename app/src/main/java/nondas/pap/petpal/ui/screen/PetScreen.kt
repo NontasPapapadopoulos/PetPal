@@ -345,7 +345,8 @@ private fun PetContent(
             if (showDatePicker) {
                 DatePicker(
                     onDismissRequest = { showDatePicker = false },
-                    onDateChanged = { birthday = it }
+                    onDateChanged = { birthday = it },
+                    allowFutureDates = false
                 )
             }
 

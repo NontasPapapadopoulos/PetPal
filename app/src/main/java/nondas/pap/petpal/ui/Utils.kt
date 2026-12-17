@@ -1,10 +1,12 @@
 package nondas.pap.petpal.ui
 
+import nondas.pap.petpal.domain.model.enums.Repeat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.abs
 
 
 fun String.getAge(): String {
@@ -30,5 +32,47 @@ fun String.isValidDecimalInput(): Boolean {
     return this.all { it.isDigit() || it == '.' } &&
             this.count { it == '.' } <= 1
 }
+
+
+fun String.daysLeft(): String {
+    if (this.isEmpty()) return ""
+    val medicineDate = LocalDate.parse(this, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    val today = LocalDate.now()
+
+    val period = Period.between(medicineDate, today)
+    if (period.months == 0) {
+        if (period.days == 0)
+            return "Today"
+        if (period.days > 0)
+            return period.days.toString() + " Days overdue"
+        return abs(period.days).toString() + " Days left"
+    }
+    else if (period.months > 0) {
+        return period.months.toString() + " Months overdue"
+    }
+    else return abs(period.months).toString() + " Months left"
+
+}
+
+//fun String.daysLeft(): String {
+//    if (this.isEmpty()) return ""
+//
+//    val medicineDate = LocalDate.parse(this, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+//    val today = LocalDate.now()
+//    val period = Period.between(medicineDate, today)
+//
+//    return when {
+//        period.months == 0 -> {
+//            when (period.days) {
+//                0 -> "Today"
+//                in Int.MIN_VALUE..-1 -> "${period.days.absoluteValue} day${if (period.days.absoluteValue > 1) "s" else ""} left"
+//                else -> "${period.days} day${if (period.days > 1) "s" else ""} overdue"
+//            }
+//        }
+//        period.months > 0 -> "${period.months} month${if (period.months > 1) "s" else ""} overdue"
+//        else -> "${period.months.absoluteValue} month${if (period.months.absoluteValue > 1) "s" else ""} left"
+//    }
+//}
+
 
 
