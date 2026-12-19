@@ -19,6 +19,9 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +54,7 @@ import nondas.pap.petpal.R
 import nondas.pap.petpal.domain.model.ReAuthCredential
 import nondas.pap.petpal.domain.model.Settings
 import nondas.pap.petpal.domain.model.User
+import nondas.pap.petpal.domain.model.enums.ReminderDay
 import nondas.pap.petpal.presentation.SettingsState
 import nondas.pap.petpal.presentation.SettingsViewModel
 import nondas.pap.petpal.ui.Screen
@@ -58,6 +62,7 @@ import nondas.pap.petpal.ui.composable.BottomAppBar
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.ForwardArrowIcon
 import nondas.pap.petpal.ui.composable.LoadingBox
+import nondas.pap.petpal.ui.getText
 import nondas.pap.petpal.ui.launchCredential
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
@@ -92,12 +97,13 @@ fun SettingsScreen(
         content = state,
         onHomeClicked = navigateToHome,
         onChangePasswordClicked = { navigateToChangePassword() },
-        onDeleteAccount = { viewModel.onDeleteAccount(it) },
-        onSignOut = { viewModel.onSignOut() },
+        onDeleteAccountClicked = { viewModel.onDeleteAccount(it) },
+        onSignOutClicked = { viewModel.onSignOut() },
         onToggleDarkTheme = { viewModel.onToggleDarkTheme(it) },
         onTogglePushNotifications = { viewModel.onTogglePushNotifications(it) },
-        snackBarHost = { SnackbarHost(snackBarHostState) }
-
+        snackBarHost = { SnackbarHost(snackBarHostState) },
+        onSetReminderTime = { viewModel.onSetReminderTime(it) },
+        onSetReminderDay = { viewModel.onSetReminderDay(it) }
     )
 
 }
@@ -108,14 +114,18 @@ private fun SettingsContent(
     content: SettingsState,
     onHomeClicked: () -> Unit,
     onChangePasswordClicked: () -> Unit,
-    onDeleteAccount: (ReAuthCredential) -> Unit,
-    onSignOut: () -> Unit,
+    onDeleteAccountClicked: (ReAuthCredential) -> Unit,
+    onSignOutClicked: () -> Unit,
     onTogglePushNotifications: (Boolean) -> Unit,
     onToggleDarkTheme: (Boolean) -> Unit,
+    onSetReminderDay: (ReminderDay) -> Unit,
+    onSetReminderTime: (String) -> Unit,
     snackBarHost: @Composable () -> Unit
 ) {
 
     var showPasswordDialog by remember { mutableStateOf(false) }
+    var showReminderDayDialog by remember { mutableStateOf(false) }
+    var showReminderTimeDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         snackbarHost = {
@@ -195,7 +205,7 @@ private fun SettingsContent(
                 SettingItem(
                     onClick = {},
                     primaryText = stringResource(R.string.default_reminder),
-                    secondaryText = "1 day before",
+                    secondaryText = content.settings.reminderDay.getText(),
                     composable = {
                         ForwardArrowIcon()
                     }
@@ -207,7 +217,7 @@ private fun SettingsContent(
                 SettingItem(
                     onClick = {},
                     primaryText = stringResource(R.string.reminder_time),
-                    secondaryText = "09:00",
+                    secondaryText = content.settings.reminderTime,
                     composable = {
                         ForwardArrowIcon()
                     }
@@ -269,7 +279,7 @@ private fun SettingsContent(
 
 
                 SettingItem(
-                    onClick = onSignOut,
+                    onClick = onSignOutClicked,
                     primaryText = stringResource(R.string.sign_out),
                     composable = {
                         Icon(
@@ -291,7 +301,7 @@ private fun SettingsContent(
                             coroutineScope.launch {
                                 launchCredential(
                                     context = context,
-                                    onRequestResult = { onDeleteAccount(ReAuthCredential.GoogleToken(it)) }
+                                    onRequestResult = { onDeleteAccountClicked(ReAuthCredential.GoogleToken(it)) }
                                 )
                             }
                         }
@@ -313,13 +323,31 @@ private fun SettingsContent(
         if (content.isLoading)
             LoadingBox()
 
+
+        if (showReminderDayDialog) {
+            ReminderDayDialog(
+                onDismiss = { showReminderDayDialog = false },
+                onConfirm = { onSetReminderDay(it) },
+                selectedReminderDay = content.settings.reminderDay
+            )
+        }
+
+        if (showReminderTimeDialog) {
+            ReminderTimeDialog(
+                onDismiss = { showReminderDayDialog = false },
+                onConfirm = { onSetReminderTime(it) },
+                selectedReminderTime = content.settings.reminderTime
+            )
+        }
+
+
         if (showPasswordDialog) {
             PasswordDialog(
                 onDismiss = {
                       showPasswordDialog = false
                   },
                 onConfirm = {
-                    onDeleteAccount(ReAuthCredential.Password(it))
+                    onDeleteAccountClicked(ReAuthCredential.Password(it))
                     showPasswordDialog = false
                 }
             )
@@ -448,6 +476,125 @@ fun PasswordDialog(
     )
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderDayDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (ReminderDay) -> Unit,
+    selectedReminderDay: ReminderDay
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(ReminderDay.entries.first()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(R.string.reminder_day))
+        },
+        text = {
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded }
+            ) {
+                Field(
+                    value = selectedReminderDay.getText(),
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    ReminderDay.entries.forEach { reminderDay ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(reminderDay.getText())
+                                },
+                            onClick = { selected = reminderDay; expanded = false }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(selected) },
+                colors = ButtonDefaults.buttonColors().copy(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderTimeDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+    selectedReminderTime: String
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(selectedReminderTime) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(R.string.reminder_time))
+        },
+        text = {
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded }
+            ) {
+                Field(
+                    value = selectedReminderTime,
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    (0..23).forEach { time ->
+                        DropdownMenuItem(
+                            text = {
+                                Text("${time}:00")
+                            },
+                            onClick = {
+                                selected = "${time}:00"
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(selected) },
+                colors = ButtonDefaults.buttonColors().copy(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
+
 @Preview
 @Composable
 private fun SettingsContentPreview() {
@@ -462,11 +609,13 @@ private fun SettingsContentPreview() {
             ),
             onHomeClicked = {},
             onChangePasswordClicked = {},
-            onDeleteAccount = {},
-            onSignOut = {},
+            onDeleteAccountClicked = {},
+            onSignOutClicked = {},
             onTogglePushNotifications = {},
             onToggleDarkTheme = {},
-            snackBarHost = {}
+            snackBarHost = {},
+            onSetReminderDay = {},
+            onSetReminderTime = {}
         )
     }
 }

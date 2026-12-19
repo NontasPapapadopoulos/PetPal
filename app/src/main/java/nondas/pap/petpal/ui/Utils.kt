@@ -1,6 +1,6 @@
 package nondas.pap.petpal.ui
 
-import nondas.pap.petpal.domain.model.enums.Repeat
+import nondas.pap.petpal.domain.model.enums.ReminderDay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
@@ -78,6 +78,15 @@ fun String.isOverdue(): Boolean {
 //        else -> "${period.months.absoluteValue} month${if (period.months.absoluteValue > 1) "s" else ""} left"
 //    }
 //}
+
+
+fun ReminderDay.getText(): String {
+    return when(this) {
+        ReminderDay.ONE_DAY_BEFORE -> "One day before"
+        ReminderDay.TWO_DAYS_BEFORE -> "Two days before"
+        ReminderDay.SAME_DAY -> "Same day"
+    }
+}
 
 
 

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -24,7 +25,9 @@ import nondas.pap.petpal.domain.interactor.user.SignOut
 import nondas.pap.petpal.domain.model.ReAuthCredential
 import nondas.pap.petpal.domain.model.Settings
 import nondas.pap.petpal.domain.model.User
+import nondas.pap.petpal.domain.model.enums.ReminderDay
 import javax.inject.Inject
+import kotlin.fold
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -37,10 +40,10 @@ class SettingsViewModel @Inject constructor(
 ): ViewModel()  {
 
     private val _navigationFlow = MutableSharedFlow<Unit>()
-    val navigationFlow: SharedFlow<Unit> = _navigationFlow
+    val navigationFlow: SharedFlow<Unit> = _navigationFlow.asSharedFlow()
 
     private val _messageFlow = MutableSharedFlow<String>()
-    val messageFlow: SharedFlow<String> = _messageFlow
+    val messageFlow: SharedFlow<String> = _messageFlow.asSharedFlow()
 
     private val userFlow = getUser.execute()
         .map { it.getOrThrow() }
@@ -77,17 +80,25 @@ class SettingsViewModel @Inject constructor(
 
     fun onToggleDarkTheme(enabled: Boolean) {
         val updatedSettings = state.value.settings.copy(darkThemeEnabled = enabled)
-        viewModelScope.launch {
-            updateSettings.execute(UpdateSettings.Params(updatedSettings))
-                .fold(
-                    onSuccess = {},
-                    onFailure = {}
-                )
-        }
+        updateSettings(updatedSettings)
     }
 
     fun onTogglePushNotifications(enabled: Boolean) {
         val updatedSettings = state.value.settings.copy(pushNotificationsEnabled = enabled)
+        updateSettings(updatedSettings)
+    }
+
+    fun onSetReminderDay(remindDay: ReminderDay) {
+        val updatedSettings = state.value.settings.copy(reminderDay = remindDay)
+        updateSettings(updatedSettings)
+    }
+
+    fun onSetReminderTime(reminderTime: String) {
+        val updatedSettings = state.value.settings.copy(reminderTime = reminderTime)
+        updateSettings(updatedSettings)
+    }
+
+    private fun updateSettings(updatedSettings: Settings) {
         viewModelScope.launch {
             updateSettings.execute(UpdateSettings.Params(updatedSettings))
                 .fold(

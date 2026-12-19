@@ -255,11 +255,11 @@ private fun MedicineContent(
 
 
             Spacer(modifier = Modifier.height(16.dp))
-
-            NotificationSettingsContainer()
-
-
-            Spacer(modifier = Modifier.height(16.dp))
+//
+//            NotificationSettingsContainer()
+//
+//
+//            Spacer(modifier = Modifier.height(16.dp))
 
 
             FieldLabel(
@@ -484,13 +484,13 @@ private fun NotificationSettingsContainer() {
 }
 
 
-@Composable
-@Preview
-private fun NotificationSettingsContainerPreview() {
-    PetPalTheme {
-        NotificationSettingsContainer()
-    }
-}
+//@Composable
+//@Preview
+//private fun NotificationSettingsContainerPreview() {
+//    PetPalTheme {
+//        NotificationSettingsContainer()
+//    }
+//}
 
 @Composable
 @Preview
