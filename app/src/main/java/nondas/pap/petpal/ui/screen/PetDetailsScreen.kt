@@ -51,6 +51,7 @@ import nondas.pap.petpal.presentation.PetState
 import nondas.pap.petpal.presentation.PetDetailsViewModel
 import nondas.pap.petpal.ui.composable.ChoiceItem
 import nondas.pap.petpal.ui.composable.DeleteButton
+import nondas.pap.petpal.ui.composable.DeleteDialog
 import nondas.pap.petpal.ui.composable.SelectionRow
 import nondas.pap.petpal.ui.daysLeft
 import nondas.pap.petpal.ui.getAge
@@ -145,6 +146,7 @@ private fun PetContent(
 
         var selectedTab by remember { mutableStateOf(MedicineTab.Upcoming) }
         var selectedMedicine by remember { mutableStateOf(MedicineChoice.All) }
+        var showDeleteMedicineDialog by remember { mutableStateOf(false) }
 
         Column(
             modifier = Modifier.padding(it)
@@ -180,7 +182,7 @@ private fun PetContent(
                         }
 
                         DeleteButton(
-                            onClick = onDeleteClicked
+                            onClick = { showDeleteMedicineDialog = true }
                         )
                     }
 
@@ -245,6 +247,18 @@ private fun PetContent(
                     }
                 }
 
+            }
+
+            if (showDeleteMedicineDialog) {
+                DeleteDialog(
+                    title = stringResource(R.string.delete_pet),
+                    text = stringResource(R.string.delete_pet_approval, content.pet.name),
+                    onDismiss = { showDeleteMedicineDialog = false },
+                    onConfirm = {
+                        showDeleteMedicineDialog = false
+                        onDeleteClicked()
+                    }
+                )
             }
 
         }

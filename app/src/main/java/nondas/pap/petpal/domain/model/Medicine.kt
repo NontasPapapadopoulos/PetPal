@@ -12,6 +12,6 @@ data class Medicine(
     val date: String = "",
     val notes: String = "",
     val repeat: Repeat = Repeat.Once,
-    val dose: String = ""
-
+    val dose: String = "",
+    val done: Boolean = false
 )

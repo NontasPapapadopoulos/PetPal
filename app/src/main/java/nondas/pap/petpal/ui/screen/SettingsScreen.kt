@@ -203,7 +203,7 @@ private fun SettingsContent(
                 SettingDivider()
 
                 SettingItem(
-                    onClick = {},
+                    onClick = { showReminderDayDialog = true },
                     primaryText = stringResource(R.string.default_reminder),
                     secondaryText = content.settings.reminderDay.getText(),
                     composable = {
@@ -215,7 +215,7 @@ private fun SettingsContent(
 
 
                 SettingItem(
-                    onClick = {},
+                    onClick = { showReminderTimeDialog = true },
                     primaryText = stringResource(R.string.reminder_time),
                     secondaryText = content.settings.reminderTime,
                     composable = {
@@ -327,15 +327,21 @@ private fun SettingsContent(
         if (showReminderDayDialog) {
             ReminderDayDialog(
                 onDismiss = { showReminderDayDialog = false },
-                onConfirm = { onSetReminderDay(it) },
+                onConfirm = {
+                    onSetReminderDay(it)
+                    showReminderDayDialog = false
+                },
                 selectedReminderDay = content.settings.reminderDay
             )
         }
 
         if (showReminderTimeDialog) {
             ReminderTimeDialog(
-                onDismiss = { showReminderDayDialog = false },
-                onConfirm = { onSetReminderTime(it) },
+                onDismiss = { showReminderTimeDialog = false },
+                onConfirm = {
+                    onSetReminderTime(it)
+                    showReminderTimeDialog = false
+                },
                 selectedReminderTime = content.settings.reminderTime
             )
         }
@@ -485,7 +491,7 @@ fun ReminderDayDialog(
     selectedReminderDay: ReminderDay
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(ReminderDay.entries.first()) }
+    var selected by remember { mutableStateOf(selectedReminderDay) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -498,19 +504,23 @@ fun ReminderDayDialog(
                 onExpandedChange = { expanded = !expanded }
             ) {
                 Field(
-                    value = selectedReminderDay.getText(),
+                    value =  selected.getText(),
                     onValueChange = {},
                     readOnly = true,
                     modifier = Modifier.menuAnchor().fillMaxWidth()
                 )
 
-                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
                     ReminderDay.entries.forEach { reminderDay ->
                         DropdownMenuItem(
                             text = {
                                 Text(reminderDay.getText())
                                 },
-                            onClick = { selected = reminderDay; expanded = false }
+                            onClick = { selected = reminderDay;
+                                expanded = false }
                         )
                     }
                 }
@@ -519,9 +529,6 @@ fun ReminderDayDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(selected) },
-                colors = ButtonDefaults.buttonColors().copy(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
             ) {
                 Text(stringResource(R.string.ok))
             }
@@ -556,13 +563,16 @@ fun ReminderTimeDialog(
                 onExpandedChange = { expanded = !expanded }
             ) {
                 Field(
-                    value = selectedReminderTime,
+                    value = selected,
                     onValueChange = {},
                     readOnly = true,
                     modifier = Modifier.menuAnchor().fillMaxWidth()
                 )
 
-                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
                     (0..23).forEach { time ->
                         DropdownMenuItem(
                             text = {
@@ -580,9 +590,6 @@ fun ReminderTimeDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(selected) },
-                colors = ButtonDefaults.buttonColors().copy(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
             ) {
                 Text(stringResource(R.string.ok))
             }

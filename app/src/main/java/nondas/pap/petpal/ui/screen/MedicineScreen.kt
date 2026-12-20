@@ -43,7 +43,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.firebase.Timestamp
 import kotlinx.coroutines.flow.collectLatest
 import nondas.pap.petpal.ui.composable.BackButton
 import nondas.pap.petpal.R
@@ -56,15 +55,13 @@ import nondas.pap.petpal.ui.composable.Badge
 import nondas.pap.petpal.ui.composable.ChoiceItem
 import nondas.pap.petpal.ui.composable.DatePicker
 import nondas.pap.petpal.ui.composable.DeleteButton
+import nondas.pap.petpal.ui.composable.DeleteDialog
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.isValidDecimalInput
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 
 @Composable
@@ -129,6 +126,7 @@ private fun MedicineContent(
 
         ) {
             var showDatePicker by remember { mutableStateOf(false) }
+            var showDeleteMedicineDialog by remember { mutableStateOf(false) }
 
             var selectedPetId by remember() { mutableStateOf(content.medicine.petId) }
             var selectedRepeat by remember(content.medicine.repeat) { mutableStateOf(content.medicine.repeat) }
@@ -155,7 +153,7 @@ private fun MedicineContent(
                 if (content.medicine.id.isNotEmpty()) {
                     Spacer(modifier = Modifier.weight(1f))
                     DeleteButton(
-                        onClick = onDeleteClicked
+                        onClick = { showDeleteMedicineDialog = true}
                     )
                 }
 
@@ -218,7 +216,7 @@ private fun MedicineContent(
 
                 Column(modifier = Modifier.weight(1f)) {
                     FieldLabel(
-                        text = stringResource(R.string.start_due_date)
+                        text = stringResource(R.string.start_date)
                     )
 
 
@@ -305,6 +303,19 @@ private fun MedicineContent(
                 DatePicker(
                     onDismissRequest = { showDatePicker = false },
                     onDateChanged = { date = it }
+                )
+            }
+
+
+            if (showDeleteMedicineDialog) {
+                DeleteDialog(
+                    title = stringResource(R.string.delete_medicine),
+                    text = stringResource(R.string.delete_medicine_approval, content.medicine.type),
+                    onDismiss = { showDeleteMedicineDialog = false },
+                    onConfirm = {
+                        showDeleteMedicineDialog = false
+                        onDeleteClicked()
+                    }
                 )
             }
         }
