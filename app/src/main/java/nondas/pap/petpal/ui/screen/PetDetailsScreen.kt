@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Vaccines
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +47,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collectLatest
 import nondas.pap.petpal.ui.composable.BackButton
 import nondas.pap.petpal.R
+import nondas.pap.petpal.domain.model.Medicine
+import nondas.pap.petpal.domain.model.Pet
+import nondas.pap.petpal.domain.model.enums.MedicineType
+import nondas.pap.petpal.domain.model.enums.Repeat
+import nondas.pap.petpal.domain.model.enums.Sex
+import nondas.pap.petpal.domain.model.enums.Specie
 import nondas.pap.petpal.presentation.PetState
 import nondas.pap.petpal.presentation.PetDetailsViewModel
 import nondas.pap.petpal.ui.composable.ChoiceItem
@@ -55,6 +61,7 @@ import nondas.pap.petpal.ui.composable.DeleteDialog
 import nondas.pap.petpal.ui.composable.SelectionRow
 import nondas.pap.petpal.ui.daysLeft
 import nondas.pap.petpal.ui.getAge
+import nondas.pap.petpal.ui.getImage
 import nondas.pap.petpal.ui.isOverdue
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
@@ -97,6 +104,7 @@ fun PetDetailsScreen(
         },
         onMedicineClicked = { petId, medicineId -> navigateToMedicine(petId, medicineId) },
         onDeleteClicked = { viewModel.deletePet() },
+        onCheckedChange = { viewModel.updateMedicine(it) },
         snackBarHost = { SnackbarHost(snackBarHostState) },
     )
 
@@ -111,6 +119,7 @@ private fun PetContent(
     onAddMedicineClicked: (String) -> Unit,
     onMedicineClicked: (String, String) -> Unit,
     onDeleteClicked: () -> Unit,
+    onCheckedChange: (Medicine) -> Unit,
     snackBarHost: @Composable () -> Unit
 ) {
     Scaffold(
@@ -233,16 +242,23 @@ private fun PetContent(
                     }
                 }
 
-                content.medicines.forEach {
+                content.medicines
+                    .filter {
+                        if (selectedTab == MedicineTab.Upcoming) !it.done
+                        else it.done
+                    }
+                    .forEach {
                     if (selectedMedicine.name == it.type.name ||
                         selectedMedicine == MedicineChoice.All) {
                         MedicineItem(
-                            imageVector = Icons.Outlined.Vaccines,
+                            imageVector = it.type.getImage(),
                             description = it.name,
                             type = it.type.name,
                             date = it.date,
                             frequency = it.repeat.name,
-                            onClick = { onMedicineClicked(content.pet.id, it.id) }
+                            isDone = it.done,
+                            onClick = { onMedicineClicked(content.pet.id, it.id) },
+                            onCheckedChange = { onCheckedChange(it) }
                         )
                     }
                 }
@@ -325,7 +341,9 @@ private fun MedicineItem(
     type: String,
     date: String,
     frequency: String,
-    onClick: () -> Unit
+    isDone: Boolean,
+    onClick: () -> Unit,
+    onCheckedChange: () -> Unit,
 
 ) {
 
@@ -352,8 +370,7 @@ private fun MedicineItem(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         ) {
             Box(
                 modifier = Modifier.size(50.dp)
@@ -405,16 +422,36 @@ private fun MedicineItem(
             val textColor = if (date.isOverdue()) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.primary
 
+            if (!isDone) {
+                Text(
+                    text = date.daysLeft(),
+                    color = textColor,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier
+                        .background(
+                            color = backgroundColor,
+                            shape = PetPalShapes.extraSmall
+                        )
+                        .padding(vertical = 8.dp, horizontal = 12.dp)
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End
+        ) {
             Text(
-                text = date.daysLeft(),
-                color = textColor,
+                text = stringResource(R.string.is_done, type),
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
-                    .background(
-                        color = backgroundColor,
-                        shape = PetPalShapes.extraSmall
-                    )
-                    .padding(vertical = 8.dp, horizontal = 12.dp)
+            )
+
+            Spacer(modifier = Modifier.width(2.dp))
+
+            Checkbox(
+                checked = isDone,
+                onCheckedChange = { onCheckedChange() }
             )
         }
 
@@ -432,13 +469,49 @@ enum class MedicineTab {
 private fun PetContentContent() {
     PetPalTheme {
         PetContent(
-            content = PetState(),
+            content = PetState(
+                pet = Pet(
+                    name = "Luna",
+                    breed = "Golden Retriever",
+                    birthday = "14/05/2020",
+                    sex = Sex.Male,
+                    specie = Specie.Dog,
+                    weight = "28.5"
+                ),
+                medicines = listOf(
+                    Medicine(
+                        id = "med_1",
+                        ownerId = "owner_1",
+                        petId = "pet_1",
+                        name = "Rabies Vaccine",
+                        type = MedicineType.Vaccine,
+                        date = "13/03/2023",
+                        notes = "Annual booster",
+                        repeat = Repeat.Once,
+                        dose = "1 ml",
+                        done = false
+                    ),
+                    Medicine(
+                        id = "med_2",
+                        ownerId = "owner_1",
+                        petId = "pet_1",
+                        name = "Flea Treatment",
+                        type = MedicineType.Vaccine,
+                        date = "15/12/2026",
+                        notes = "Apply on the back of the neck",
+                        repeat = Repeat.Once,
+                        dose = "0.5 ml",
+                        done = true
+                    )
+                ),
+            ),
             onBackClicked = {},
             onEditClicked = {},
             onMedicineClicked = { _, _ -> },
             onAddMedicineClicked = {},
             onDeleteClicked = {},
-            snackBarHost = {}
+            snackBarHost = {},
+            onCheckedChange = {}
         )
     }
 }

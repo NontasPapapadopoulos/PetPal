@@ -1,6 +1,13 @@
 package nondas.pap.petpal.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Healing
+import androidx.compose.material.icons.outlined.LocalHospital
+import androidx.compose.material.icons.outlined.Vaccines
+import androidx.compose.ui.graphics.vector.ImageVector
+import nondas.pap.petpal.domain.model.enums.MedicineType
 import nondas.pap.petpal.domain.model.enums.ReminderDay
+import nondas.pap.petpal.ui.theme.icon.pill
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
@@ -87,6 +94,15 @@ fun ReminderDay.getText(): String {
         ReminderDay.SAME_DAY -> "Same day"
     }
 }
+
+
+fun MedicineType.getImage(): ImageVector =
+    when(this) {
+        MedicineType.Vaccine -> Icons.Outlined.Vaccines
+        MedicineType.Pill -> pill
+        MedicineType.Treatment -> Icons.Outlined.Healing
+        MedicineType.Other -> Icons.Outlined.LocalHospital
+    }
 
 
 

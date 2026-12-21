@@ -251,14 +251,7 @@ private fun MedicineContent(
                 }
             }
 
-
             Spacer(modifier = Modifier.height(16.dp))
-//
-//            NotificationSettingsContainer()
-//
-//
-//            Spacer(modifier = Modifier.height(16.dp))
-
 
             FieldLabel(
                 text = stringResource(R.string.notes)

@@ -104,5 +104,7 @@ before choosing a new one.</string>
     <string name="delete_medicine_approval">Are you sure you want to delete %s ?</string>
     <string name="delete_pet">Delete Pet</string>
     <string name="delete_pet_approval">Are you sure you want to delete %s ?</string>
+    <string name="is_done">Is %s done?</string>
+    <string name="notification">Notifications</string>
 
 </resources>

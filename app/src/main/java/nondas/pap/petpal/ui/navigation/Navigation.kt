@@ -10,6 +10,7 @@ import nondas.pap.petpal.ui.screen.ForgotPasswordScreen
 import nondas.pap.petpal.ui.screen.HomeScreen
 import nondas.pap.petpal.ui.screen.LoginScreen
 import nondas.pap.petpal.ui.screen.MedicineScreen
+import nondas.pap.petpal.ui.screen.NotificationsScreen
 import nondas.pap.petpal.ui.screen.PetDetailsScreen
 import nondas.pap.petpal.ui.screen.RegisterScreen
 import nondas.pap.petpal.ui.screen.SettingsScreen
@@ -104,6 +105,13 @@ fun Navigation(
                 is ChangePassword ->
                     NavEntry(key = route) {
                         ChangePasswordScreen(
+                            navigateBack = { backStack.removeLastOrNull() }
+                        )
+                    }
+
+                is Notifications ->
+                    NavEntry(key =  route) {
+                        NotificationsScreen(
                             navigateBack = { backStack.removeLastOrNull() }
                         )
                     }

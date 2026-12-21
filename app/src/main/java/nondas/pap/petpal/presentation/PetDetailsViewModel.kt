@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nondas.pap.petpal.domain.interactor.medicine.GetMedicines
+import nondas.pap.petpal.domain.interactor.medicine.UpdateMedicine
 import nondas.pap.petpal.domain.interactor.pet.DeletePet
 import nondas.pap.petpal.domain.interactor.pet.GetPet
 import nondas.pap.petpal.domain.model.Medicine
@@ -29,6 +30,7 @@ class PetDetailsViewModel @AssistedInject constructor(
     private val getMedicines: GetMedicines,
     private val getPet: GetPet,
     private val deletePet: DeletePet,
+    private val updateMedicine: UpdateMedicine,
     @Assisted private val petId: String
 ) : ViewModel() {
 
@@ -81,6 +83,20 @@ class PetDetailsViewModel @AssistedInject constructor(
                     }
                 )
         }
+    }
+
+    fun updateMedicine(medicine: Medicine) {
+        val updatedMedicine = medicine.copy(done = !medicine.done)
+        viewModelScope.launch {
+            updateMedicine.execute(UpdateMedicine.Params(updatedMedicine))
+                .fold(
+                    onSuccess = {},
+                    onFailure = {
+                        _messageFlow.emit(it.message ?: "Something when wrong")
+                    }
+                )
+        }
+
     }
 
 }

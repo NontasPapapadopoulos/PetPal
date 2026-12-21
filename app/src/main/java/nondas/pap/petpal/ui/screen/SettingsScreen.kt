@@ -273,9 +273,10 @@ private fun SettingsContent(
                             ForwardArrowIcon()
                         }
                     )
-                }
 
-                SettingDivider()
+                    SettingDivider()
+
+                }
 
 
                 SettingItem(
