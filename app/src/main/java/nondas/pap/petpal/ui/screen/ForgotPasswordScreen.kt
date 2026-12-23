@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +40,8 @@ import nondas.pap.petpal.ui.composable.BackButton
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
+import nondas.pap.petpal.ui.screen.ForgotPasswordScreenConstants.Companion.EMAIL_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.ForgotPasswordScreenConstants.Companion.SEND_RESET_LINK_BUTTON
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -140,7 +143,7 @@ private fun ForgotPasswordContent(
             Field(
                 value = email,
                 onValueChange = { email = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(EMAIL_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
                 ),
@@ -158,6 +161,7 @@ private fun ForgotPasswordContent(
                     keyboardController?.hide()
                 },
                 text = stringResource(R.string.send_reset_link),
+                modifier = Modifier.testTag(SEND_RESET_LINK_BUTTON),
                 enabled = email.isNotEmpty()
             )
 
@@ -179,5 +183,13 @@ private fun ForgotPasswordScreenPreview() {
             onSendLinkButtonClicked = {},
             snackBarHost = {}
         )
+    }
+}
+
+
+class ForgotPasswordScreenConstants private constructor() {
+    companion object {
+        const val EMAIL_TEXT_FIELD = "email_text_field"
+        const val SEND_RESET_LINK_BUTTON = "send_reset_link_button"
     }
 }

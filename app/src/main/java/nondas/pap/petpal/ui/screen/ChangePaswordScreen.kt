@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -44,6 +45,10 @@ import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.composable.PrimaryButton
+import nondas.pap.petpal.ui.screen.ChangePasswordScreenConstants.Companion.CONFIRM_PASSWORD_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.ChangePasswordScreenConstants.Companion.CURRENT_PASSWORD_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.ChangePasswordScreenConstants.Companion.NEW_PASSWORD_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.ChangePasswordScreenConstants.Companion.UPDATE_PASSWORD_BUTTON
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -146,7 +151,7 @@ private fun ChangePasswordScreenContent(
             Field(
                 value = currentPassword,
                 onValueChange = { currentPassword = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(CURRENT_PASSWORD_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
@@ -167,7 +172,7 @@ private fun ChangePasswordScreenContent(
             Field(
                 value = newPassword,
                 onValueChange = { newPassword = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(NEW_PASSWORD_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
@@ -189,7 +194,7 @@ private fun ChangePasswordScreenContent(
             Field(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(CONFIRM_PASSWORD_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
@@ -253,7 +258,8 @@ private fun ChangePasswordScreenContent(
             PrimaryButton(
                 onClick = { onUpdatePasswordClicked(currentPassword, newPassword, confirmPassword) },
                 enabled = lengthRule && digitRule && differentRule && confirmPassword.length >= 8,
-                text = stringResource(R.string.update_password)
+                text = stringResource(R.string.update_password),
+                modifier = Modifier.testTag(UPDATE_PASSWORD_BUTTON)
             )
 
             if (content.isLoading)
@@ -308,5 +314,15 @@ private fun ChangePasswordScreenContentPreview() {
             snackBarHost = {}
 
         )
+    }
+}
+
+
+class ChangePasswordScreenConstants private constructor() {
+    companion object {
+        const val CURRENT_PASSWORD_TEXT_FIELD = "current_password_text_field"
+        const val NEW_PASSWORD_TEXT_FIELD = "new_password_text_field"
+        const val CONFIRM_PASSWORD_TEXT_FIELD = "confirm_password_text_field"
+        const val UPDATE_PASSWORD_BUTTON = "update_password_button"
     }
 }

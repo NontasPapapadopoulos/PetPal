@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -42,6 +43,11 @@ import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.composable.SecondaryButton
 import nondas.pap.petpal.ui.launchCredential
+import nondas.pap.petpal.ui.screen.RegisterScreenConstants.Companion.CONFIRM_PASSWORD_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.RegisterScreenConstants.Companion.CREATE_ACCOUNT_BUTTON
+import nondas.pap.petpal.ui.screen.RegisterScreenConstants.Companion.EMAIL_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.RegisterScreenConstants.Companion.NAME_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.RegisterScreenConstants.Companion.PASSWORD_TEXT_FIELD
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
 
@@ -153,6 +159,7 @@ private fun RegisterScreenContent(
 
             Field(
                 value = name,
+                modifier = Modifier.testTag(NAME_TEXT_FIELD),
                 onValueChange = { name = it },
                 placeholder = stringResource(R.string.your_name)
             )
@@ -165,6 +172,7 @@ private fun RegisterScreenContent(
 
             Field(
                 value = email,
+                modifier = Modifier.testTag(EMAIL_TEXT_FIELD),
                 onValueChange = { email = it },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
@@ -183,7 +191,7 @@ private fun RegisterScreenContent(
             Field(
                 value = password,
                 onValueChange = { password = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(PASSWORD_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
@@ -201,7 +209,7 @@ private fun RegisterScreenContent(
             Field(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(CONFIRM_PASSWORD_TEXT_FIELD),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
@@ -216,6 +224,7 @@ private fun RegisterScreenContent(
             PrimaryButton(
                 onClick = { onCreateAccountClicked(name, email, password, confirmPassword) },
                 text = stringResource(R.string.create_account),
+                modifier = Modifier.testTag(CREATE_ACCOUNT_BUTTON),
                 enabled = name.isNotEmpty() &&
                         email.isNotEmpty() &&
                         password.isNotEmpty() &&
@@ -254,5 +263,16 @@ private fun RegisterScreenPreview() {
             onCreateAccountClicked = { _, _, _, _ -> },
             snackBarHost = {}
         )
+    }
+}
+
+
+class RegisterScreenConstants private constructor() {
+    companion object {
+        const val NAME_TEXT_FIELD = "name_text_field"
+        const val EMAIL_TEXT_FIELD = "email_text_field"
+        const val PASSWORD_TEXT_FIELD = "password_text_field"
+        const val CONFIRM_PASSWORD_TEXT_FIELD = "confirm_password_text_field"
+        const val CREATE_ACCOUNT_BUTTON = "create_account_button"
     }
 }

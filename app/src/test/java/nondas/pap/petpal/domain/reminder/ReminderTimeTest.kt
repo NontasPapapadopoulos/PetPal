@@ -1,8 +1,7 @@
-package nondas.pap.petpal
+package nondas.pap.petpal.domain.reminder
 
 import nondas.pap.petpal.domain.model.Settings
 import nondas.pap.petpal.domain.model.enums.ReminderDay
-import nondas.pap.petpal.domain.reminder.ReminderTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

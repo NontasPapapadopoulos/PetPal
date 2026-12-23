@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,6 +61,12 @@ import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.isValidDecimalInput
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.DOSE_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.MEDICINE_TYPE_ITEM
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.NAME_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.NOTES_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.SAVE_BUTTON
+import nondas.pap.petpal.ui.screen.MedicineScreenConstants.Companion.START_DATE_FIELD
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -186,6 +193,7 @@ private fun MedicineContent(
 
             Field(
                 value = name,
+                modifier = Modifier.testTag(NAME_TEXT_FIELD),
                 onValueChange = { name = it },
                 placeholder = "e.g. Rabies booster"
             )
@@ -201,6 +209,7 @@ private fun MedicineContent(
 
                     Field(
                         value = dose,
+                        modifier = Modifier.testTag(DOSE_TEXT_FIELD),
                         onValueChange = {
                             if (it.isValidDecimalInput())
                                 dose = it
@@ -222,6 +231,7 @@ private fun MedicineContent(
 
                     Box(
                         modifier = Modifier
+                            .testTag(START_DATE_FIELD)
                             .clickable(onClick = { showDatePicker = !showDatePicker })
                     ) {
                         Field(
@@ -261,6 +271,7 @@ private fun MedicineContent(
                 value = notes,
                 onValueChange = { notes = it },
                 modifier = Modifier.fillMaxWidth()
+                    .testTag(NOTES_TEXT_FIELD)
                     .height(88.dp),
                 placeholder =  stringResource(R.string.notes_placeholder)
             )
@@ -287,7 +298,9 @@ private fun MedicineContent(
                         onUpdateMedicine(medicine.copy(id = content.medicine.id))
                 },
                 text = stringResource(R.string.save_reminder),
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier
+                    .padding(top = 24.dp)
+                    .testTag(SAVE_BUTTON)
             )
 
 
@@ -375,6 +388,7 @@ private fun MedicineItem(
 
     Row(
         modifier = Modifier
+            .testTag(MEDICINE_TYPE_ITEM + name)
             .clickable { onClick() }
             .border(width = borderWidth, color = borderColor, shape = PetPalShapes.medium)
             .background(color = backgroundColor, shape = PetPalShapes.medium)
@@ -488,14 +502,6 @@ private fun NotificationSettingsContainer() {
 }
 
 
-//@Composable
-//@Preview
-//private fun NotificationSettingsContainerPreview() {
-//    PetPalTheme {
-//        NotificationSettingsContainer()
-//    }
-//}
-
 @Composable
 @Preview
 private fun MedicineContentPreview() {
@@ -512,7 +518,13 @@ private fun MedicineContentPreview() {
 }
 
 
-enum class Tab {
-    ScheduleReminder,
-    LogPastDose
+class MedicineScreenConstants private constructor() {
+    companion object {
+        const val NAME_TEXT_FIELD = "name_text_field"
+        const val DOSE_TEXT_FIELD = "dose_text_field"
+        const val NOTES_TEXT_FIELD = "notes_text_field"
+        const val START_DATE_FIELD = "start_date_field"
+        const val SAVE_BUTTON = "save_button"
+        const val MEDICINE_TYPE_ITEM = "medicine_type_item"
+    }
 }

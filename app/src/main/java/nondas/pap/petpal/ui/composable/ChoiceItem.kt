@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import nondas.pap.petpal.ui.theme.PetPalShapes
 
@@ -28,6 +29,7 @@ fun <T: Enum<T>>ChoiceItem(
         color = color,
         style = MaterialTheme.typography.bodySmall,
         modifier = modifier
+            .testTag(ComposableConstants.CHOICE_ITEM + choice.name)
             .clickable { onClick(choice) }
             .padding(horizontal = 2.dp, vertical = 4.dp)
             .background(color = backgroundColor, shape = PetPalShapes.large)

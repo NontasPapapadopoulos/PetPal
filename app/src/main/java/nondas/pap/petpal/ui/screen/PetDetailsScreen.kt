@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,10 @@ import nondas.pap.petpal.ui.daysLeft
 import nondas.pap.petpal.ui.getAge
 import nondas.pap.petpal.ui.getImage
 import nondas.pap.petpal.ui.isOverdue
+import nondas.pap.petpal.ui.screen.PetDetailsScreenConstants.Companion.ADD_MEDICINE_BUTTON
+import nondas.pap.petpal.ui.screen.PetDetailsScreenConstants.Companion.EDIT_PET_BUTTON
+import nondas.pap.petpal.ui.screen.PetDetailsScreenConstants.Companion.MEDICINE_CHECKBOX
+import nondas.pap.petpal.ui.screen.PetDetailsScreenConstants.Companion.MEDICINE_ITEM
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -132,7 +137,9 @@ private fun PetContent(
                 colors = ButtonDefaults.buttonColors().copy(
                     containerColor = MaterialTheme.colorScheme.secondary
                 ),
-                modifier = Modifier.height(height = 56.dp),
+                modifier = Modifier
+                    .testTag(ADD_MEDICINE_BUTTON)
+                    .height(height = 56.dp),
                 shape = PetPalShapes.large
             ) {
 
@@ -182,7 +189,9 @@ private fun PetContent(
                                 containerColor = MaterialTheme.colorScheme.outlineVariant
                             ),
                             shape = PetPalShapes.medium,
-                            modifier = Modifier.height(48.dp)
+                            modifier = Modifier
+                                .testTag(EDIT_PET_BUTTON)
+                                .height(48.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.edit_pet),
@@ -251,6 +260,7 @@ private fun PetContent(
                     if (selectedMedicine.name == it.type.name ||
                         selectedMedicine == MedicineChoice.All) {
                         MedicineItem(
+                            id = it.id,
                             imageVector = it.type.getImage(),
                             description = it.name,
                             type = it.type.name,
@@ -335,6 +345,7 @@ enum class MedicineChoice {
 
 @Composable
 private fun MedicineItem(
+    id: String,
     imageVector: ImageVector? = null,
     painter: Painter? = null,
     description: String,
@@ -356,6 +367,7 @@ private fun MedicineItem(
 
     Card(
         modifier = Modifier.fillMaxWidth()
+            .testTag(MEDICINE_ITEM + id)
             .clickable { onClick() }
             .padding(vertical = 8.dp),
         shape = PetPalShapes.large,
@@ -451,7 +463,8 @@ private fun MedicineItem(
 
             Checkbox(
                 checked = isDone,
-                onCheckedChange = { onCheckedChange() }
+                onCheckedChange = { onCheckedChange() },
+                modifier = Modifier.testTag(MEDICINE_CHECKBOX + id)
             )
         }
 
@@ -513,5 +526,15 @@ private fun PetContentContent() {
             snackBarHost = {},
             onCheckedChange = {}
         )
+    }
+}
+
+
+class PetDetailsScreenConstants private constructor() {
+    companion object {
+        const val ADD_MEDICINE_BUTTON = "add_medicine_button"
+        const val EDIT_PET_BUTTON = "edit_pet_button"
+        const val MEDICINE_ITEM = "medicine_item"
+        const val MEDICINE_CHECKBOX = "medicine_checkbox"
     }
 }

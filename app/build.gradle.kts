@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.allopen)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.jetbrains.kotlin.serialization)
@@ -43,6 +44,10 @@ android {
             isReturnDefaultValues = true
         }
     }
+}
+
+allOpen {
+    annotation("dagger.hilt.android.lifecycle.HiltViewModel")
 }
 
 dependencies {
@@ -98,6 +103,8 @@ dependencies {
     // Mockito
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
+    androidTestImplementation(libs.mockito.android)
+    androidTestImplementation(libs.mockito.kotlin)
 
     // coroutines test
     testImplementation(libs.coroutines.test)

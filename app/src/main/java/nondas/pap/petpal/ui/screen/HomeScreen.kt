@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,9 @@ import nondas.pap.petpal.ui.composable.Badge
 import nondas.pap.petpal.ui.composable.BottomAppBar
 import nondas.pap.petpal.ui.composable.ForwardArrowIcon
 import nondas.pap.petpal.ui.getAge
+import nondas.pap.petpal.ui.screen.HomeScreenConstants.Companion.ADD_PET_BUTTON
+import nondas.pap.petpal.ui.screen.HomeScreenConstants.Companion.NOTIFICATIONS_BUTTON
+import nondas.pap.petpal.ui.screen.HomeScreenConstants.Companion.PET_ITEM
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 import java.text.SimpleDateFormat
@@ -138,6 +142,7 @@ private fun HomeContent(
 
                 OutlinedButton(
                     onClick = onNotificationsClicked,
+                    modifier = Modifier.testTag(NOTIFICATIONS_BUTTON),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(16.dp),
                     border = BorderStroke(
@@ -170,7 +175,8 @@ private fun HomeContent(
                         birthdate = pet.birthday,
                         onClick = {
                             onPetClicked(pet.id)
-                        }
+                        },
+                        modifier = Modifier.testTag(PET_ITEM + pet.id)
                     ) 
                 }
             }
@@ -182,6 +188,7 @@ private fun HomeContent(
             OutlinedButton(
                 onClick = onAddPetClicked,
                 modifier = Modifier.fillMaxWidth()
+                    .testTag(ADD_PET_BUTTON)
                     .height(56.dp),
                 shape = PetPalShapes.large,
             ) {
@@ -214,12 +221,13 @@ private fun PetItem(
     specie: Specie,
     breed: String,
     birthdate: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
             .padding(vertical = 8.dp),
         border = BorderStroke(
             width = 1.dp,
@@ -317,5 +325,14 @@ private fun generatePets(): List<Pet> {
             weight = "10",
             microchipNumber = ((1..10000).random()).toString()
         )
+    }
+}
+
+
+class HomeScreenConstants private constructor() {
+    companion object {
+        const val NOTIFICATIONS_BUTTON = "notifications_button"
+        const val ADD_PET_BUTTON = "add_pet_button"
+        const val PET_ITEM = "pet_item"
     }
 }

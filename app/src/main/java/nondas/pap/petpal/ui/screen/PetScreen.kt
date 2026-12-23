@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +52,13 @@ import nondas.pap.petpal.ui.composable.FieldLabel
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.composable.SelectionRow
 import nondas.pap.petpal.ui.isValidDecimalInput
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.BIRTH_DATE_FIELD
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.BREED_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.MICROCHIP_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.NAME_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.SAVE_BUTTON
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.SPECIE_ITEM
+import nondas.pap.petpal.ui.screen.PetScreenConstants.Companion.WEIGHT_TEXT_FIELD
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -174,7 +182,7 @@ private fun PetContent(
             Field(
                 value = name,
                 onValueChange = { name = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(NAME_TEXT_FIELD),
                 placeholder = "Roza"
             )
 
@@ -228,7 +236,7 @@ private fun PetContent(
             Field(
                 value = breed,
                 onValueChange = { breed = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(BREED_TEXT_FIELD),
                 placeholder = "Frenchton"
             )
 
@@ -244,6 +252,7 @@ private fun PetContent(
 
                     Box(
                         modifier = Modifier
+                            .testTag(BIRTH_DATE_FIELD)
                             .clickable(onClick = { showDatePicker = !showDatePicker })
                     ) {
                         Field(
@@ -266,6 +275,7 @@ private fun PetContent(
 
                     Field(
                         value = weight,
+                        modifier = Modifier.testTag(WEIGHT_TEXT_FIELD),
                         onValueChange = {
                             if (it.isValidDecimalInput())
                                 weight = it
@@ -306,6 +316,7 @@ private fun PetContent(
 
             Field(
                 value = microChipNumber,
+                modifier = Modifier.testTag(MICROCHIP_TEXT_FIELD),
                 onValueChange = { microChipNumber = it },
                 placeholder = "15 Digits",
                 keyboardOptions = KeyboardOptions(
@@ -339,7 +350,8 @@ private fun PetContent(
                         onUpdatePetClicked(pet)
                 },
                 text = if (content.id.isEmpty()) stringResource(R.string.save_pet)
-                else stringResource(R.string.update_pet)
+                else stringResource(R.string.update_pet),
+                modifier = Modifier.testTag(SAVE_BUTTON)
             )
 
             if (showDatePicker) {
@@ -374,6 +386,7 @@ private fun SpecieItem(
         color = textColor,
         textAlign = TextAlign.Center,
         modifier = modifier
+            .testTag(SPECIE_ITEM + specie.name)
             .clickable { onClick(specie) }
             .padding(horizontal = 4.dp)
             .background(
@@ -412,5 +425,18 @@ private fun PetContentPreview() {
         onUpdatePetClicked = {},
         onBackClicked = {}
         )
+    }
+}
+
+
+class PetScreenConstants private constructor() {
+    companion object {
+        const val NAME_TEXT_FIELD = "name_text_field"
+        const val BREED_TEXT_FIELD = "breed_text_field"
+        const val WEIGHT_TEXT_FIELD = "weight_text_field"
+        const val MICROCHIP_TEXT_FIELD = "microchip_text_field"
+        const val BIRTH_DATE_FIELD = "birth_date_field"
+        const val SAVE_BUTTON = "save_button"
+        const val SPECIE_ITEM = "specie_item"
     }
 }

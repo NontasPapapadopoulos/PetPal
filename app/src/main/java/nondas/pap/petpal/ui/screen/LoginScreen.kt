@@ -35,15 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import kotlinx.coroutines.flow.collectLatest
 import nondas.pap.petpal.R
 import nondas.pap.petpal.presentation.LoginState
@@ -54,9 +53,14 @@ import nondas.pap.petpal.ui.composable.GoogleIcon
 import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.composable.PrimaryButton
 import nondas.pap.petpal.ui.composable.SecondaryButton
+import nondas.pap.petpal.ui.screen.LoginScreenConstants.Companion.CREATE_ACCOUNT_BUTTON
+import nondas.pap.petpal.ui.screen.LoginScreenConstants.Companion.FORGOT_PASSWORD_BUTTON
 import nondas.pap.petpal.ui.theme.PetPalTheme
 import kotlinx.coroutines.launch
 import nondas.pap.petpal.ui.launchCredential
+import nondas.pap.petpal.ui.screen.LoginScreenConstants.Companion.EMAIL_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.LoginScreenConstants.Companion.LOGIN_BUTTON
+import nondas.pap.petpal.ui.screen.LoginScreenConstants.Companion.PASSWORD_TEXT_FIELD
 
 
 @Composable
@@ -172,6 +176,7 @@ private fun LoginContent(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
                 ),
+                modifier = Modifier.testTag(EMAIL_TEXT_FIELD)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -187,6 +192,7 @@ private fun LoginContent(
                     keyboardType = KeyboardType.Password
                 ),
                 visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.testTag(PASSWORD_TEXT_FIELD)
             )
 
             Row(
@@ -195,7 +201,9 @@ private fun LoginContent(
             ) {
                 TextButton(
                     onClick = onForgotPasswordClicked,
-                    modifier = Modifier.padding(4.dp)
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .testTag(FORGOT_PASSWORD_BUTTON)
                 ) {
                     Text(
                         text = stringResource(R.string.forgot_password),
@@ -210,7 +218,9 @@ private fun LoginContent(
 
             PrimaryButton(
                 onClick = { onLogin(email, password) },
-                text = stringResource(R.string.sign_in)
+                text = stringResource(R.string.sign_in),
+                modifier = Modifier
+                    .testTag(LOGIN_BUTTON)
             )
 
 
@@ -270,7 +280,8 @@ private fun LoginContent(
                 Spacer(modifier = Modifier.width(2.dp))
 
                 TextButton(
-                    onClick = onCreateAccountClicked
+                    onClick = onCreateAccountClicked,
+                    modifier = Modifier.testTag(CREATE_ACCOUNT_BUTTON)
                 ) {
                     Text(
                         text = stringResource(R.string.create_account),
@@ -305,5 +316,16 @@ private fun LoginContentPreview() {
             onContinueWithGoogleClicked = {},
             snackBarHost = {}
         )
+    }
+}
+
+
+class LoginScreenConstants private constructor() {
+    companion object {
+        const val EMAIL_TEXT_FIELD = "email_text_field"
+        const val PASSWORD_TEXT_FIELD = "password_text_field"
+        const val LOGIN_BUTTON = "login_button"
+        const val FORGOT_PASSWORD_BUTTON = "forgot_password_button"
+        const val CREATE_ACCOUNT_BUTTON = "create_account_button"
     }
 }

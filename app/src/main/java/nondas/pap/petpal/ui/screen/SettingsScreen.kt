@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -59,11 +60,28 @@ import nondas.pap.petpal.presentation.SettingsState
 import nondas.pap.petpal.presentation.SettingsViewModel
 import nondas.pap.petpal.ui.Screen
 import nondas.pap.petpal.ui.composable.BottomAppBar
+import nondas.pap.petpal.ui.composable.ComposableConstants.Companion.DIALOG_CANCEL_BUTTON
+import nondas.pap.petpal.ui.composable.ComposableConstants.Companion.DIALOG_CONFIRM_BUTTON
 import nondas.pap.petpal.ui.composable.Field
 import nondas.pap.petpal.ui.composable.ForwardArrowIcon
 import nondas.pap.petpal.ui.composable.LoadingBox
 import nondas.pap.petpal.ui.getText
 import nondas.pap.petpal.ui.launchCredential
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.CHANGE_PASSWORD_ITEM
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.DARK_THEME_SWITCH
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.DELETE_ACCOUNT_BUTTON
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.PASSWORD_DIALOG
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.PASSWORD_TEXT_FIELD
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.PUSH_NOTIFICATIONS_SWITCH
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_DAY_DIALOG
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_DAY_DROPDOWN
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_DAY_ITEM
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_DAY_OPTION
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_TIME_DIALOG
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_TIME_DROPDOWN
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_TIME_ITEM
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.REMINDER_TIME_OPTION
+import nondas.pap.petpal.ui.screen.SettingsScreenConstants.Companion.SIGN_OUT_ITEM
 import nondas.pap.petpal.ui.theme.PetPalShapes
 import nondas.pap.petpal.ui.theme.PetPalTheme
 
@@ -195,7 +213,9 @@ private fun SettingsContent(
                     composable = {
                         Switch(
                             checked = content.settings.pushNotificationsEnabled,
-                            onCheckedChange = { onTogglePushNotifications(it) }
+                            onCheckedChange = { onTogglePushNotifications(it) },
+                            modifier = Modifier
+                                .testTag(PUSH_NOTIFICATIONS_SWITCH)
                         )
                     }
                 )
@@ -204,6 +224,7 @@ private fun SettingsContent(
 
                 SettingItem(
                     onClick = { showReminderDayDialog = true },
+                    modifier = Modifier.testTag(REMINDER_DAY_ITEM),
                     primaryText = stringResource(R.string.default_reminder),
                     secondaryText = content.settings.reminderDay.getText(),
                     composable = {
@@ -216,6 +237,7 @@ private fun SettingsContent(
 
                 SettingItem(
                     onClick = { showReminderTimeDialog = true },
+                    modifier = Modifier.testTag(REMINDER_TIME_ITEM),
                     primaryText = stringResource(R.string.reminder_time),
                     secondaryText = content.settings.reminderTime,
                     composable = {
@@ -238,7 +260,9 @@ private fun SettingsContent(
                     composable = {
                         Switch(
                             checked = content.settings.darkThemeEnabled,
-                            onCheckedChange = { onToggleDarkTheme(it) }
+                            onCheckedChange = { onToggleDarkTheme(it) },
+                            modifier = Modifier
+                                .testTag(DARK_THEME_SWITCH)
                         )
                     }
                 )
@@ -268,6 +292,7 @@ private fun SettingsContent(
                 if (!content.isGoogleUser) {
                     SettingItem(
                         onClick = onChangePasswordClicked,
+                        modifier = Modifier.testTag(CHANGE_PASSWORD_ITEM),
                         primaryText = stringResource(R.string.change_password),
                         composable = {
                             ForwardArrowIcon()
@@ -281,6 +306,7 @@ private fun SettingsContent(
 
                 SettingItem(
                     onClick = onSignOutClicked,
+                    modifier = Modifier.testTag(SIGN_OUT_ITEM),
                     primaryText = stringResource(R.string.sign_out),
                     composable = {
                         Icon(
@@ -309,7 +335,9 @@ private fun SettingsContent(
                         else
                             showPasswordDialog = true
                     },
-                    modifier = Modifier.padding(start = 4.dp)
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .testTag(DELETE_ACCOUNT_BUTTON)
                 ) {
                     Text(
                         text = stringResource(R.string.delete_account),
@@ -409,11 +437,12 @@ private fun SettingItem(
     onClick: () -> Unit,
     primaryText: String,
     secondaryText: String = "",
+    modifier: Modifier = Modifier,
     composable: @Composable () -> Unit
 ) {
 
     Row(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable {
                 onClick()
             },
@@ -452,6 +481,7 @@ fun PasswordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.testTag(PASSWORD_DIALOG),
         title = {
             Text(stringResource(R.string.delete_account))
         },
@@ -463,11 +493,14 @@ fun PasswordDialog(
                     keyboardType = KeyboardType.Password
                 ),
                 visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier
+                    .testTag(PASSWORD_TEXT_FIELD)
             )
         },
         confirmButton = {
             Button(
                 onClick = { onConfirm(password) },
+                modifier = Modifier.testTag(DIALOG_CONFIRM_BUTTON),
                 colors = ButtonDefaults.buttonColors().copy(
                     containerColor = MaterialTheme.colorScheme.error
                 )
@@ -476,7 +509,10 @@ fun PasswordDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(DIALOG_CANCEL_BUTTON)
+            ) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -496,6 +532,7 @@ fun ReminderDayDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.testTag(REMINDER_DAY_DIALOG),
         title = {
             Text(stringResource(R.string.reminder_day))
         },
@@ -508,7 +545,10 @@ fun ReminderDayDialog(
                     value =  selected.getText(),
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                        .testTag(REMINDER_DAY_DROPDOWN)
                 )
 
                 ExposedDropdownMenu(
@@ -517,6 +557,7 @@ fun ReminderDayDialog(
                 ) {
                     ReminderDay.entries.forEach { reminderDay ->
                         DropdownMenuItem(
+                            modifier = Modifier.testTag(REMINDER_DAY_OPTION + reminderDay.name),
                             text = {
                                 Text(reminderDay.getText())
                                 },
@@ -530,12 +571,16 @@ fun ReminderDayDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(selected) },
+                modifier = Modifier.testTag(DIALOG_CONFIRM_BUTTON),
             ) {
                 Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(DIALOG_CANCEL_BUTTON)
+            ) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -555,6 +600,7 @@ fun ReminderTimeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.testTag(REMINDER_TIME_DIALOG),
         title = {
             Text(stringResource(R.string.reminder_time))
         },
@@ -567,7 +613,10 @@ fun ReminderTimeDialog(
                     value = selected,
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                        .testTag(REMINDER_TIME_DROPDOWN)
                 )
 
                 ExposedDropdownMenu(
@@ -576,6 +625,7 @@ fun ReminderTimeDialog(
                 ) {
                     (0..23).forEach { time ->
                         DropdownMenuItem(
+                            modifier = Modifier.testTag(REMINDER_TIME_OPTION + time),
                             text = {
                                 Text("${time}:00")
                             },
@@ -591,12 +641,16 @@ fun ReminderTimeDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(selected) },
+                modifier = Modifier.testTag(DIALOG_CONFIRM_BUTTON),
             ) {
                 Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(DIALOG_CANCEL_BUTTON)
+            ) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -625,5 +679,26 @@ private fun SettingsContentPreview() {
             onSetReminderDay = {},
             onSetReminderTime = {}
         )
+    }
+}
+
+
+class SettingsScreenConstants private constructor() {
+    companion object {
+        const val PUSH_NOTIFICATIONS_SWITCH = "push_notifications_switch"
+        const val DARK_THEME_SWITCH = "dark_theme_switch"
+        const val PASSWORD_TEXT_FIELD = "password_text_field"
+        const val REMINDER_DAY_ITEM = "reminder_day_item"
+        const val REMINDER_TIME_ITEM = "reminder_time_item"
+        const val CHANGE_PASSWORD_ITEM = "change_password_item"
+        const val SIGN_OUT_ITEM = "sign_out_item"
+        const val DELETE_ACCOUNT_BUTTON = "delete_account_button"
+        const val REMINDER_DAY_DIALOG = "reminder_day_dialog"
+        const val REMINDER_TIME_DIALOG = "reminder_time_dialog"
+        const val PASSWORD_DIALOG = "password_dialog"
+        const val REMINDER_DAY_DROPDOWN = "reminder_day_dropdown"
+        const val REMINDER_TIME_DROPDOWN = "reminder_time_dropdown"
+        const val REMINDER_DAY_OPTION = "reminder_day_option"
+        const val REMINDER_TIME_OPTION = "reminder_time_option"
     }
 }

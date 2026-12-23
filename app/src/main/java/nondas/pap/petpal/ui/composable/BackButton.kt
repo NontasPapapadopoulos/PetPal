@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import nondas.pap.petpal.ui.theme.PetPalTheme
@@ -35,7 +36,7 @@ fun BackButton(
             width = 1.dp,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
         ),
-        modifier = Modifier.background(
+        modifier = Modifier.testTag(ComposableConstants.BACK_BUTTON).background(
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(16.dp)
         ),

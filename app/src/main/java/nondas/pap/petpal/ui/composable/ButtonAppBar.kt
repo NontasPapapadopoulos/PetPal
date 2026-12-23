@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import nondas.pap.petpal.R
@@ -47,6 +48,7 @@ fun BottomAppBar(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .weight(1f)
+                    .testTag(ComposableConstants.HOME_TAB)
                     .clickable {
                         if (screen == Screen.Settings)
                             onHomeClicked()
@@ -71,6 +73,7 @@ fun BottomAppBar(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .weight(1f)
+                    .testTag(ComposableConstants.SETTINGS_TAB)
                     .clickable {
                         if (screen == Screen.Home)
                             onSettingsClicked()
