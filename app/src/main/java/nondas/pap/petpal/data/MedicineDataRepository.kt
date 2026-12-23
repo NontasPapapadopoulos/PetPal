@@ -30,13 +30,14 @@ class MedicineDataRepository(
             .dataObjects<Medicine>()
     }
 
-    override suspend fun add(medicine: Medicine) {
+    override suspend fun add(medicine: Medicine): Medicine {
         val medicine = medicine.copy(id = UUID.randomUUID().toString())
         firestore
             .collection(PET_COLLECTION).document(medicine.petId)
             .collection(MEDICINE_SUBCOLLECTION).document(medicine.id)
             .set(medicine)
             .await()
+        return medicine
     }
 
     override suspend fun update(medicine: Medicine) {
@@ -55,9 +56,18 @@ class MedicineDataRepository(
             .await()
     }
 
+    override suspend fun setDone(petId: String, medicineId: String, done: Boolean) {
+        firestore
+            .collection(PET_COLLECTION).document(petId)
+            .collection(MEDICINE_SUBCOLLECTION).document(medicineId)
+            .update(DONE_FIELD, done)
+            .await()
+    }
+
 
     companion object {
         private const val PET_COLLECTION = "Pet"
         private const val MEDICINE_SUBCOLLECTION = "Medicine"
+        private const val DONE_FIELD = "done"
     }
 }
