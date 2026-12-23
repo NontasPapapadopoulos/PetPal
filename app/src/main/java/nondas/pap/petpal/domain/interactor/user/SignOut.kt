@@ -13,13 +13,10 @@ class SignOut @Inject constructor(
     @IoDispatcher dispatcher: CoroutineDispatcher
 ): SuspendUseCase<Unit, Unit>(dispatcher) {
 
-
     override suspend fun invoke(params: Unit) {
         reminderManager.cancelAll()
         userRepository.signOut()
     }
-
-
 
 }
 

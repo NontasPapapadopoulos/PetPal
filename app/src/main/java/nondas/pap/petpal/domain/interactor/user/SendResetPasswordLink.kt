@@ -12,7 +12,6 @@ class SendResetPasswordLink @Inject constructor(
 ): SuspendUseCase<Unit, SendResetPasswordLink.Params>(dispatcher) {
 
     override suspend fun invoke(params: Params) {
-        // check first if email is registered.
         userRepository.sendResetLink(params.email)
     }
 
